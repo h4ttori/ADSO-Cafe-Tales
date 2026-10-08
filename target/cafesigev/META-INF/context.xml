@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sin credenciales: el <Resource> con URL, usuario y clave vive en conf/server.xml de Tomcat -->
+<Context>
+    <ResourceLink global="jdbc/cafesigev" name="jdbc/cafesigev" type="javax.sql.DataSource"/>
+
+    <!-- SameSite=Lax: el navegador no envía la cookie de sesión en POST iniciados desde otro sitio -->
+    <CookieProcessor className="org.apache.tomcat.util.http.Rfc6265CookieProcessor" sameSiteCookies="lax"/>
+</Context>

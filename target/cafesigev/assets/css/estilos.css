@@ -1,0 +1,121 @@
+:root {
+    --cafe: #4b2e1e;
+    --cafe-claro: #7a4b2f;
+    --crema: #f7f1e8;
+    --borde: #d9cbb8;
+    --error: #a3271f;
+    --ok: #2e6b3a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--crema);
+    color: #2b1d14;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.barra {
+    background: var(--cafe);
+    color: #fff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: .75rem 1rem;
+}
+
+.marca { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+.menu a { color: #f3e6d6; text-decoration: none; padding: .25rem 0; }
+.menu a:hover, .menu a:focus { color: #fff; text-decoration: underline; }
+.menu-usuario { opacity: .8; }
+
+.contenido { flex: 1; width: 100%; max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem; }
+
+.pie { text-align: center; padding: 1rem; font-size: .85rem; color: var(--cafe-claro); }
+
+.tarjeta {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: .5rem;
+    padding: 1.25rem;
+}
+.tarjeta h1 { margin-top: 0; font-size: 1.4rem; color: var(--cafe); }
+.tarjeta-login { max-width: 26rem; margin: 2rem auto; }
+
+label { display: block; margin: .9rem 0 .25rem; font-weight: 600; }
+
+input[type="email"], input[type="password"], input[type="text"], select, textarea {
+    width: 100%;
+    padding: .6rem .7rem;
+    border: 1px solid var(--borde);
+    border-radius: .35rem;
+    font: inherit;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--cafe-claro); outline-offset: 1px; }
+input.invalido { border-color: var(--error); }
+
+.boton {
+    margin-top: 1.25rem;
+    width: 100%;
+    padding: .7rem 1rem;
+    background: var(--cafe);
+    color: #fff;
+    border: 0;
+    border-radius: .35rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.boton:hover, .boton:focus { background: var(--cafe-claro); }
+
+.aviso { padding: .6rem .8rem; border-radius: .35rem; margin: 0 0 1rem; }
+.aviso-error { background: #fbe9e7; color: var(--error); border: 1px solid #f0b8b2; }
+.aviso-ok { background: #e8f3ea; color: var(--ok); border: 1px solid #b7d8bd; }
+
+.nota { color: var(--cafe-claro); font-size: .9rem; }
+
+.encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.encabezado h1 { margin: 0; }
+.boton-inline { display: inline-block; width: auto; margin-top: 0; text-decoration: none; }
+a.boton-inline { color: #fff; }
+
+.filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; margin: 1rem 0; }
+.filtros label { margin-top: 0; }
+.filtros select { min-width: 10rem; }
+
+.tarjeta-form { max-width: 34rem; }
+.error-campo { color: var(--error); font-size: .9rem; margin: .25rem 0 0; }
+.botones { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; }
+.botones .boton { margin-top: 0; }
+
+.tabla-contenedor { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; }
+.tabla th, .tabla td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--borde); }
+.tabla th { background: var(--crema); color: var(--cafe); }
+.acciones { white-space: nowrap; }
+.en-linea { display: inline; margin-left: .75rem; }
+.enlace { background: none; border: 0; padding: 0; font: inherit; color: var(--cafe-claro); text-decoration: underline; cursor: pointer; }
+.estado { padding: .1rem .5rem; border-radius: 1rem; font-size: .85rem; }
+.estado-activo { background: #e8f3ea; color: var(--ok); }
+.estado-inactivo { background: #eee; color: #666; }
+.fila-alerta td { background: #fbe9e7; color: var(--error); }
+.insignia { background: #fff3d6; color: #8a5a00; border-radius: 1rem; padding: .05rem .5rem; font-size: .75rem; }
+
+.modulo { border: 1px solid var(--borde); border-radius: .35rem; margin: 0 0 1rem; padding: .5rem .9rem .75rem; }
+.modulo legend { font-weight: 700; color: var(--cafe); padding: 0 .4rem; }
+.casilla { display: flex; align-items: flex-start; gap: .5rem; margin: .4rem 0; font-weight: 400; }
+.casilla input { margin-top: .3rem; }
+
+@media (min-width: 40rem) {
+    .barra { padding: .75rem 2rem; }
+    .contenido { padding: 2rem; }
+}

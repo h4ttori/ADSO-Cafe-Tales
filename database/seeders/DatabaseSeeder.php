@@ -2,24 +2,20 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
+     *
+     * Wired up in Task 10 of docs/superpowers/plans/2026-11-27-esqueleto-laravel.md
+     * (RolesPermisosSeeder, UsuarioAdminSeeder, DatosArranqueSeeder). The default
+     * users table/factory this file shipped with was removed in Task 2 — this
+     * project seeds its own usuarios table instead.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        //
     }
 }

@@ -19,6 +19,10 @@ return new class extends Migration
                 revisado_por     INT,
                 fecha_resolucion DATETIME,
                 observacion      VARCHAR(500),
+                -- NULL salvo cuando estado='pendiente': MySQL no tiene índices
+                -- únicos parciales, así que esta columna generada + el UNIQUE
+                -- de abajo son el equivalente a "una sola solicitud pendiente
+                -- por usuario".
                 usuario_pendiente INT GENERATED ALWAYS AS
                     (CASE WHEN estado = 'pendiente' THEN usuario_id ELSE NULL END) STORED,
                 UNIQUE KEY uq_solicitud_pendiente (usuario_pendiente),

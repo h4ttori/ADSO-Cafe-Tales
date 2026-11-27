@@ -1,0 +1,466 @@
+<title>Cafe Tales Brandbook</title>
+<style>
+  :root{
+    --bg:#FFFBF6;
+    --surface:#FFFFFF;
+    --ink:#2B211C;
+    --muted-ink:#6B5B4F;
+    --primary:#8B4F3A;
+    --primary-ink:#FFFBF6;
+    --accent:#C98A3E;
+    --accent-ink:#2B211C;
+    --line:#E6D4BF;
+    --danger:#DC2626;
+    --danger-ink:#FFFFFF;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .sans{
+    font-family:"Segoe UI","Inter",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+
+  .page{
+    max-width:920px;
+    margin:0 auto;
+    padding:64px 32px 96px;
+    display:flex;
+    flex-direction:column;
+    gap:72px;
+  }
+
+  /* ---------- Header ---------- */
+  .masthead{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:40px;
+  }
+  .eyebrow{
+    font:600 12px/1 "Segoe UI",Arial,sans-serif;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--muted-ink);
+  }
+  .wordmark{
+    font-size:clamp(44px,8vw,76px);
+    line-height:1;
+    margin:0;
+    color:var(--primary);
+    text-wrap:balance;
+  }
+  .wordmark em{
+    font-style:italic;
+    color:var(--accent-ink);
+    background:linear-gradient(180deg, transparent 62%, var(--accent) 62%);
+    padding:0 2px;
+  }
+  .tagline{
+    font-size:19px;
+    color:var(--muted-ink);
+    max-width:46ch;
+    margin:0;
+  }
+
+  /* ---------- Section scaffolding ---------- */
+  .section-label{
+    font:600 12px/1 "Segoe UI",Arial,sans-serif;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--muted-ink);
+    margin:0 0 20px;
+  }
+
+  /* ---------- Palette ---------- */
+  .swatches{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(190px,1fr));
+    gap:16px;
+  }
+  .swatch{
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    background:var(--surface);
+  }
+  .swatch-color{
+    height:92px;
+    display:flex;
+    align-items:flex-end;
+    padding:10px 12px;
+  }
+  .swatch-color span{
+    font:600 11px/1 "Segoe UI",Arial,sans-serif;
+    letter-spacing:.04em;
+  }
+  .swatch-meta{
+    padding:12px 14px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .swatch-token{
+    font:600 13px/1.2 "Segoe UI",Arial,sans-serif;
+  }
+  .swatch-hex{
+    font:400 12px/1.2 "Segoe UI",Arial,sans-serif;
+    color:var(--muted-ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .swatch-use{
+    font-size:12.5px;
+    color:var(--muted-ink);
+    margin-top:4px;
+    line-height:1.4;
+  }
+
+  .contrast-note{
+    margin-top:18px;
+    padding:14px 16px;
+    border-left:3px solid var(--danger);
+    background:var(--surface);
+    font:400 14px/1.5 "Segoe UI",Arial,sans-serif;
+    color:var(--ink);
+  }
+  .contrast-note strong{color:var(--danger);}
+
+  /* ---------- Typography specimen ---------- */
+  .type-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:24px;
+    padding:18px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .type-row:last-child{border-bottom:none;}
+  .type-sample{flex:1;}
+  .type-sample.display{font-size:34px; color:var(--primary);}
+  .type-sample.body-sample{font-family:"Segoe UI","Inter",Arial,sans-serif; font-size:17px;}
+  .type-caption{
+    font:600 11px/1 "Segoe UI",Arial,sans-serif;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted-ink);
+    white-space:nowrap;
+  }
+
+  /* ---------- Applied mockup ---------- */
+  .applied{
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:28px;
+  }
+  @media (max-width:700px){ .applied{grid-template-columns:1fr;} }
+
+  .frame{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .frame-label{
+    font:600 11px/1 "Segoe UI",Arial,sans-serif;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted-ink);
+    padding:10px 16px;
+    border-bottom:1px solid var(--line);
+    background:var(--bg);
+  }
+
+  /* invoice mock */
+  .invoice{padding:22px 22px 24px;}
+  .invoice-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    padding-bottom:16px;
+    margin-bottom:16px;
+    border-bottom:2px solid var(--primary);
+  }
+  .invoice-brand{font-size:22px; color:var(--primary); margin:0;}
+  .invoice-brand small{
+    display:block;
+    font-family:"Segoe UI","Inter",Arial,sans-serif;
+    font-size:11px;
+    color:var(--muted-ink);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-top:4px;
+  }
+  .invoice-num{
+    text-align:right;
+    font-family:"Segoe UI","Inter",Arial,sans-serif;
+  }
+  .invoice-num .no{
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .invoice-num .label{font-size:11px; color:var(--muted-ink);}
+  .invoice-lines{
+    font-family:"Segoe UI","Inter",Arial,sans-serif;
+    font-size:13.5px;
+  }
+  .invoice-line{
+    display:flex;
+    justify-content:space-between;
+    padding:7px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .invoice-line .qty{color:var(--muted-ink); margin-right:8px;}
+  .invoice-line .amt{font-variant-numeric:tabular-nums;}
+  .invoice-total{
+    display:flex;
+    justify-content:space-between;
+    padding-top:12px;
+    margin-top:4px;
+    font-weight:700;
+    font-size:15px;
+  }
+  .invoice-total .amt{font-variant-numeric:tabular-nums; color:var(--primary);}
+  .invoice-foot{
+    margin-top:16px;
+    font-family:"Segoe UI","Inter",Arial,sans-serif;
+    font-size:11.5px;
+    color:var(--muted-ink);
+    font-style:italic;
+  }
+
+  /* login mock */
+  .login{
+    padding:28px 24px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    min-height:320px;
+    justify-content:center;
+  }
+  .login-title{font-size:26px; color:var(--primary); margin:0;}
+  .login-sub{
+    font-family:"Segoe UI","Inter",Arial,sans-serif;
+    font-size:12.5px;
+    color:var(--muted-ink);
+    margin-top:-10px;
+  }
+  .login-field{
+    width:100%;
+    max-width:260px;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+  }
+  .login-field label{
+    font-family:"Segoe UI","Inter",Arial,sans-serif;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--muted-ink);
+    letter-spacing:.03em;
+  }
+  .login-field .input{
+    height:36px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:var(--bg);
+  }
+  .login-btn{
+    width:100%;
+    max-width:260px;
+    height:38px;
+    border:none;
+    border-radius:4px;
+    background:var(--primary);
+    color:var(--primary-ink);
+    font:600 14px/1 "Segoe UI",Arial,sans-serif;
+    cursor:pointer;
+  }
+  .login-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .login-hint{
+    font-family:"Segoe UI","Inter",Arial,sans-serif;
+    font-size:11px;
+    color:var(--accent-ink);
+    background:var(--accent);
+    padding:3px 9px;
+    border-radius:3px;
+  }
+
+  /* ---------- Voice ---------- */
+  .voice{
+    background:var(--primary);
+    color:var(--primary-ink);
+    border-radius:6px;
+    padding:36px 40px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .voice p{
+    font-size:21px;
+    margin:0;
+    max-width:56ch;
+    text-wrap:balance;
+  }
+  .voice .sans{opacity:.82; font-size:13px;}
+
+  footer{
+    font-family:"Segoe UI","Inter",Arial,sans-serif;
+    font-size:12px;
+    color:var(--muted-ink);
+    border-top:1px solid var(--line);
+    padding-top:20px;
+  }
+</style>
+
+<div class="page">
+
+  <header class="masthead">
+    <p class="eyebrow">Identidad de marca &mdash; borrador para revisión</p>
+    <h1 class="wordmark">Cafe <em>Tales</em></h1>
+    <p class="tagline sans">Cada taza tiene su historia. El sistema detrás de cada historia de café &mdash; de la finca a la factura.</p>
+  </header>
+
+  <section>
+    <p class="section-label">Paleta &mdash; tokens semánticos</p>
+    <div class="swatches">
+
+      <div class="swatch">
+        <div class="swatch-color" style="background:#8B4F3A;"><span style="color:#FFFBF6;">#8B4F3A</span></div>
+        <div class="swatch-meta">
+          <span class="swatch-token">primary</span>
+          <span class="swatch-hex">terracota tostado</span>
+          <span class="swatch-use">Botones, encabezados, marca</span>
+        </div>
+      </div>
+
+      <div class="swatch">
+        <div class="swatch-color" style="background:#F2E8DC;"><span style="color:#2B211C;">#F2E8DC</span></div>
+        <div class="swatch-meta">
+          <span class="swatch-token">secondary / muted</span>
+          <span class="swatch-hex">crema</span>
+          <span class="swatch-use">Fondos de sección, tarjetas</span>
+        </div>
+      </div>
+
+      <div class="swatch">
+        <div class="swatch-color" style="background:#C98A3E;"><span style="color:#2B211C;">#C98A3E</span></div>
+        <div class="swatch-meta">
+          <span class="swatch-token">accent</span>
+          <span class="swatch-hex">miel / caramelo</span>
+          <span class="swatch-use">Detalles, foco, chips &mdash; con texto oscuro encima</span>
+        </div>
+      </div>
+
+      <div class="swatch">
+        <div class="swatch-color" style="background:#2B211C;"><span style="color:#FFFBF6;">#2B211C</span></div>
+        <div class="swatch-meta">
+          <span class="swatch-token">foreground</span>
+          <span class="swatch-hex">casi negro cálido</span>
+          <span class="swatch-use">Texto de cuerpo</span>
+        </div>
+      </div>
+
+      <div class="swatch">
+        <div class="swatch-color" style="background:#FFFBF6; border-bottom:1px solid #E6D4BF;"><span style="color:#2B211C;">#FFFBF6</span></div>
+        <div class="swatch-meta">
+          <span class="swatch-token">background</span>
+          <span class="swatch-hex">blanco cálido</span>
+          <span class="swatch-use">Fondo general</span>
+        </div>
+      </div>
+
+      <div class="swatch">
+        <div class="swatch-color" style="background:#DC2626;"><span style="color:#FFFFFF;">#DC2626</span></div>
+        <div class="swatch-meta">
+          <span class="swatch-token">destructive</span>
+          <span class="swatch-hex">rojo estándar</span>
+          <span class="swatch-use">Errores, anulaciones</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="contrast-note">
+      <strong>Verificado con WCAG real:</strong> texto blanco sobre <code>accent</code> da 2.9:1 y no pasa AA (mínimo 4.5:1). Usar siempre texto oscuro (<code>#2B211C</code>) sobre el color miel, como se ve en el mock de la factura y el chip de abajo.
+    </div>
+  </section>
+
+  <section>
+    <p class="section-label">Tipografía</p>
+    <div class="type-row">
+      <span class="type-caption">Títulos &mdash; serif cálida</span>
+      <span class="type-sample display">Relatos de Finca</span>
+    </div>
+    <div class="type-row">
+      <span class="type-caption">Cuerpo &mdash; sans legible</span>
+      <span class="type-sample body-sample">Factura FE&#8209;00001 &middot; café lavado, finca La Esperanza, 1.850 msnm.</span>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-label">Aplicado &mdash; dos superficies reales del sistema</p>
+    <div class="applied">
+
+      <div class="frame">
+        <div class="frame-label">Encabezado de factura &mdash; Relatos de Finca</div>
+        <div class="invoice">
+          <div class="invoice-head">
+            <div>
+              <p class="invoice-brand">Relatos de Finca<small>Cada taza tiene su historia</small></p>
+            </div>
+            <div class="invoice-num">
+              <div class="no">FE&#8209;00001</div>
+              <div class="label">resolución 18764000001234</div>
+            </div>
+          </div>
+          <div class="invoice-lines">
+            <div class="invoice-line"><span><span class="qty">2&times;</span>Café lavado &mdash; finca La Esperanza</span><span class="amt">$64.000</span></div>
+            <div class="invoice-line"><span><span class="qty">1&times;</span>Filtro V60 (insumo)</span><span class="amt">$18.000</span></div>
+          </div>
+          <div class="invoice-total"><span>Total</span><span class="amt">$82.000</span></div>
+          <p class="invoice-foot">IVA incluido &middot; consecutivo tomado de resoluciones_facturacion</p>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="frame-label">Pantalla de inicio de sesión</div>
+        <div class="login">
+          <h2 class="login-title">Cafe Tales</h2>
+          <p class="login-sub">Relatos de Finca &middot; acceso del personal</p>
+          <div class="login-field">
+            <label>Correo</label>
+            <div class="input"></div>
+          </div>
+          <div class="login-field">
+            <label>Contraseña</label>
+            <div class="input"></div>
+          </div>
+          <button class="login-btn" type="button">Entrar</button>
+          <span class="login-hint">Sesión regenerada al autenticar</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="voice">
+    <p>&ldquo;Cafe Tales es el sistema detrás de cada historia de café: desde que el caficultor registra su finca hasta que el cliente deja su opinión sobre la taza que se tomó.&rdquo;</p>
+    <p class="sans">Tono de voz &mdash; primera persona del productor, nunca corporativo distante</p>
+  </section>
+
+  <footer>
+    Borrador de referencia visual &middot; paleta validada con WCAG real y la skill ui-ux-pro-max &middot; tipografía de producción: Lora (títulos) + Inter (texto) &mdash; aquí mostrada con pilas de fuentes de sistema equivalentes.
+  </footer>
+
+</div>

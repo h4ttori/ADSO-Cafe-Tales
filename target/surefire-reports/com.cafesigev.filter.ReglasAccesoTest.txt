@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.cafesigev.filter.ReglasAccesoTest
--------------------------------------------------------------------------------
-Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.358 s -- in com.cafesigev.filter.ReglasAccesoTest

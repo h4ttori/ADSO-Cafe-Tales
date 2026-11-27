@@ -1,98 +1,59 @@
-# CaféSIGEV
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Sistema de Gestión Empresarial de Ventas e Inventario — tienda de cafés tradición con capa social.
-Proyecto de grado, Tecnólogo ADSO (SENA).
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-Java 21 · Jakarta EE 10 (Servlets + JDBC + JSP/JSTL) · Tomcat 10.1 · MySQL 8.0.16+ · Maven.
+## About Laravel
 
-La especificación completa está en `D:\Desarrollo\DevAI\APP-CafeSIGEV\`.
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-## Levantarlo en una máquina nueva
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-Para saber qué carpetas copiar y qué no viaja con el código, ver `MIGRACION.md`.
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-### 1. Base de datos
+## Learning Laravel
 
-```bash
-mysql -u root -p < D:/Desarrollo/DevAI/APP-CafeSIGEV/MySQL/cafesigev-mysql.sql
-```
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
 
-Elimina y recrea `cafesigev`. Antes, comprobar `SELECT VERSION();` — con menos de 8.0.16 los `CHECK` no se aplican.
+If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-Crear el usuario de la aplicación (no `root`):
+## Laravel Sponsors
 
-```sql
-CREATE USER 'cafesigev_app'@'localhost' IDENTIFIED BY 'LA_CLAVE_REAL';
-GRANT SELECT, INSERT, UPDATE, DELETE ON cafesigev.* TO 'cafesigev_app'@'localhost';
-```
+We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-### 2. Contraseña del administrador
+### Premium Partners
 
-El script siembra `admin@cafesigev.com` con un hash marcador (`$2a$10$REEMPLAZAR_POR_HASH_REAL`): nadie puede entrar hasta reemplazarlo.
+- **[Vehikl](https://vehikl.com)**
+- **[Tighten Co.](https://tighten.co)**
+- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
+- **[64 Robots](https://64robots.com)**
+- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
+- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
+- **[Redberry](https://redberry.international/laravel-development)**
+- **[Active Logic](https://activelogic.com)**
 
-```powershell
-.\mvnw.cmd -q compile
-java -cp "target\classes;$env:USERPROFILE\.m2\repository\org\mindrot\jbcrypt\0.4\jbcrypt-0.4.jar" com.cafesigev.util.PasswordUtil MiClaveDeAdmin
-```
+## Contributing
 
-(En Linux/macOS el separador del classpath es `:`.) Copiar el hash que imprime (empieza por `$2a$10$`) y:
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-```sql
-UPDATE cafesigev.usuarios SET password_hash = '<hash>' WHERE email = 'admin@cafesigev.com';
-```
+## Code of Conduct
 
-### 3. Tomcat: el DataSource (`conf/server.xml`)
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-Dentro de `<GlobalNamingResources>`:
+## Security Vulnerabilities
 
-```xml
-<Resource name="jdbc/cafesigev" auth="Container" type="javax.sql.DataSource"
-          driverClassName="com.mysql.cj.jdbc.Driver"
-          url="jdbc:mysql://localhost:3306/cafesigev?useUnicode=true&amp;characterEncoding=UTF-8&amp;serverTimezone=America/Bogota"
-          username="cafesigev_app" password="LA_CLAVE_REAL"
-          maxTotal="20" maxIdle="5" maxWaitMillis="10000"
-          defaultAutoCommit="true" validationQuery="SELECT 1" testOnBorrow="true"/>
-```
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-Ese archivo **no** se versiona. Con NetBeans, el `server.xml` es el de la instancia de Tomcat registrada en el IDE (Servicios → Servidores → Tomcat → Catalina Base), no el de la carpeta de instalación.
+## License
 
-### 4. Driver MySQL en Tomcat
-
-Copiar `mysql-connector-j-8.4.0.jar` (Maven Central, `com.mysql:mysql-connector-j`) a `$CATALINA_HOME/lib` (o `$CATALINA_BASE/lib`). No va en el WAR: el `<Resource>` es global y lo carga Tomcat.
-
-### 5. Zona horaria
-
-Servidor y MySQL en `America/Bogota`. Las columnas de fecha son `DATETIME` (sin zona); una instancia EC2 arranca en UTC y fecharía mal las facturas.
-
-### 6. Compilar y desplegar
-
-```bash
-./mvnw clean package          # genera target/cafesigev.war
-```
-
-Desplegar el WAR en Tomcat 10.1 (o ejecutar desde NetBeans). Abrir `http://localhost:8080/cafesigev/`.
-
-Si falta el DataSource, el log de arranque dice: *"No se encontró el DataSource jdbc/cafesigev. Revisa el `<Resource>` en conf/server.xml…"*.
-
-## Estructura
-
-```
-src/main/java/com/cafesigev/
-├── util/        ConexionBD, Autorizacion, PasswordUtil, ArranqueListener
-├── filter/      AutenticacionFilter, ReglasAcceso (zonas de acceso)
-├── controller/  Login, Registro, Inicio, Usuario, RolPermiso, Facturacion
-├── dao/         UsuarioDAO, RolDAO, PermisoDAO, ResolucionDAO
-├── model/       Usuario, Rol, Permiso, Resolucion
-└── (util)       UsuarioValidador, ResolucionValidador
-src/main/webapp/WEB-INF/views/   layout/, login.jsp, registro.jsp, inicio.jsp, usuarios/, facturacion/, error/
-```
-
-## Reglas que no se negocian
-
-Ver `CLAUDE.md`. En corto: `javax` para JDBC/JNDI y `jakarta` para servlets; autorización por permiso y nunca por rol; `PreparedStatement` siempre; `autoCommit(true)` antes de cerrar una conexión transaccional; sin credenciales en el repositorio.
-
-## Pruebas
-
-```bash
-./mvnw test    # reglas de acceso por zona (ReglasAccesoTest)
-```
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

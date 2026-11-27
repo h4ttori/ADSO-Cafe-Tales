@@ -7,7 +7,7 @@ Route::get('/login', [LoginController::class, 'create'])->name('login')->middlew
 Route::post('/login', [LoginController::class, 'store'])->name('login.store')->middleware(['guest', 'throttle:5,1']);
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout')->middleware('auth');
 
-Route::get('/', fn () => 'CaféSIGEV — esqueleto en pie.')->middleware('auth');
+Route::get('/', fn () => view('inicio'))->middleware('auth');
 
 // Rutas de prueba de zona — provisionales, se reemplazan cuando aterricen
 // 01-USR-Usuarios y 03-PRO-Productos.

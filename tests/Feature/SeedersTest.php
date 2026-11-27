@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+// Falla hasta la Task 11 (modelo App\Models\Usuario todavía no existe) — no es una regresión.
 test('seeding creates 3 roles, 29 permisos and the admin user with a working password', function () {
     $this->seed();
 

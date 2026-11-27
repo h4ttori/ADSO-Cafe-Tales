@@ -72,7 +72,13 @@ DB_USERNAME=cafesigev_app
 DB_PASSWORD=
 
 APP_TIMEZONE=America/Bogota
+
+SESSION_DRIVER=file
+QUEUE_CONNECTION=sync
+CACHE_STORE=file
 ```
+
+**Why not the Laravel 12 defaults (`SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`):** those need a `sessions`/`cache`/`jobs` table that doesn't exist until migrations run, so the app 500s on every request before Task 2. Reglas-Tecnicas.md is also explicit that this project uses neither queues nor cache — `file`/`sync` isn't a workaround, it's the actual intended configuration.
 
 Create `.env.example` with the same keys but `DB_PASSWORD=` empty and no other secret:
 
@@ -90,6 +96,10 @@ DB_PORT=3306
 DB_DATABASE=cafesigev
 DB_USERNAME=cafesigev_app
 DB_PASSWORD=
+
+SESSION_DRIVER=file
+QUEUE_CONNECTION=sync
+CACHE_STORE=file
 ```
 
 - [ ] **Step 5: Verify the app boots**

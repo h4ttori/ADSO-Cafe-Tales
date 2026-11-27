@@ -15,6 +15,10 @@ class LoginController extends Controller
 {
     private const MENSAJE_GENERICO = 'Usuario o contraseña incorrectos.';
 
+    // Hash de relleno sin usuario real detrás — solo para igualar el tiempo
+    // de Hash::check cuando el correo no existe.
+    private const HASH_RELLENO = '$2y$12$mgGObEuyzCgnCi.qMH5X/eWVznpyfRsSlI4gtyRf/e8/LNe9rRNy.';
+
     public function create(): View
     {
         return view('auth.login');
@@ -29,10 +33,15 @@ class LoginController extends Controller
 
         $usuario = Usuario::where('email', $credenciales['email'])->first();
 
-        if (! $usuario
-            || ! Hash::check($credenciales['password'], $usuario->getAuthPassword())
-            || $usuario->estado !== 'activo'
-        ) {
+        // Hash::check corre siempre, incluso sin usuario, contra un hash de
+        // relleno: evita que la ausencia de bcrypt delate por tiempo de
+        // respuesta si el correo existe o no.
+        $claveValida = Hash::check(
+            $credenciales['password'],
+            $usuario?->getAuthPassword() ?? self::HASH_RELLENO
+        );
+
+        if (! $usuario || ! $claveValida || $usuario->estado !== 'activo') {
             throw ValidationException::withMessages(['email' => self::MENSAJE_GENERICO]);
         }
 

@@ -1,3 +1,12 @@
+<!--
+    Oculta por el mismo código de permiso que cada módulo deberá exigir en su
+    propio controlador (ej. el futuro controlador de /usuarios debe llamar
+    Autorizacion::tienePermiso('USR_ADMINISTRAR') además del middleware de
+    zona). El middleware ZonaAcceso filtra por ROL, no por permiso — es un
+    filtro grueso distinto, no la misma fuente de verdad que este menú.
+    Hoy coinciden porque la semilla asigna estos permisos solo a quien
+    también cumple la zona, pero son dos mecanismos independientes.
+-->
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
     <div class="container-fluid">
         <a class="navbar-brand" href="{{ url('/') }}">CaféSIGEV</a>

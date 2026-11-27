@@ -52,22 +52,19 @@ class RolesPermisosSeeder extends Seeder
         $idsExcluidosAdmin = DB::table('permisos')
             ->whereIn('codigo', ['OPI_PUBLICAR', 'INS_SOLICITAR', 'MSG_ESCRIBIR'])
             ->pluck('id');
-        DB::table('permisos')
-            ->whereNotIn('id', $idsExcluidosAdmin)
-            ->pluck('id')
-            ->each(fn ($permisoId) => DB::table('rol_permisos')->insert(['rol_id' => 1, 'permiso_id' => $permisoId]));
+        $idsAdmin = DB::table('permisos')->whereNotIn('id', $idsExcluidosAdmin)->pluck('id');
 
         $codigosVendedor = ['PRO_VER_COSTOS', 'CLI_CREAR', 'CLI_EDITAR', 'INV_CONSULTAR',
             'VTA_REGISTRAR', 'VTA_CONSULTAR_PROPIAS', 'VTA_REIMPRIMIR', 'MSG_ATENDER'];
-        DB::table('permisos')
-            ->whereIn('codigo', $codigosVendedor)
-            ->pluck('id')
-            ->each(fn ($permisoId) => DB::table('rol_permisos')->insert(['rol_id' => 2, 'permiso_id' => $permisoId]));
+        $idsVendedor = DB::table('permisos')->whereIn('codigo', $codigosVendedor)->pluck('id');
 
         $codigosCliente = ['OPI_PUBLICAR', 'INS_SOLICITAR', 'MSG_ESCRIBIR'];
-        DB::table('permisos')
-            ->whereIn('codigo', $codigosCliente)
-            ->pluck('id')
-            ->each(fn ($permisoId) => DB::table('rol_permisos')->insert(['rol_id' => 3, 'permiso_id' => $permisoId]));
+        $idsCliente = DB::table('permisos')->whereIn('codigo', $codigosCliente)->pluck('id');
+
+        $asignaciones = $idsAdmin->map(fn ($id) => ['rol_id' => 1, 'permiso_id' => $id])
+            ->concat($idsVendedor->map(fn ($id) => ['rol_id' => 2, 'permiso_id' => $id]))
+            ->concat($idsCliente->map(fn ($id) => ['rol_id' => 3, 'permiso_id' => $id]));
+
+        DB::table('rol_permisos')->insert($asignaciones->toArray());
     }
 }

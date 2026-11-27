@@ -23,9 +23,11 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <!-- DB_HOST/PORT/USERNAME/PASSWORD intentionally omitted: fall through to
-             the untracked .env so no credential ever lives in this tracked file.
-             Only the database name differs from the dev connection. -->
+        <!-- Requiere una base de datos separada antes de correr los tests:
+               CREATE DATABASE cafesigev_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+               GRANT ALL PRIVILEGES ON cafesigev_testing.* TO 'cafesigev_app'@'%';
+             DB_HOST/PORT/USERNAME/PASSWORD se omiten a propósito: caen al
+             .env no versionado, así ninguna credencial vive en este archivo. -->
         <env name="DB_CONNECTION" value="mysql"/>
         <env name="DB_DATABASE" value="cafesigev_testing"/>
         <env name="DB_URL" value=""/>

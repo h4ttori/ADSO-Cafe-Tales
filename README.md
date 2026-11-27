@@ -1,59 +1,84 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Cafe Tales
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**"Cada taza tiene su historia."**
 
-## About Laravel
+Reconstrucción en Laravel 12 del proyecto de grado **CaféSIGEV** (Sistema de
+Gestión Empresarial de Ventas e Inventario) — la sigla técnica interna del
+sistema. "Cafe Tales" es el nombre con el que el proyecto se presenta hacia
+afuera (sustentación, portafolio, este repositorio); ver `docs/MARCA.md` para
+la identidad de marca completa (paleta, tono, tipografía).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+La cafetería ficticia que el sistema administra en los datos semilla se llama
+**Relatos de Finca**.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Este README cubre únicamente el **esqueleto**: proyecto, base de datos, login
+y roles. No incluye ningún CRUD de negocio — ver
+[`docs/superpowers/specs/2026-11-27-esqueleto-laravel-design.md`](docs/superpowers/specs/2026-11-27-esqueleto-laravel-design.md)
+(diseño) y
+[`docs/superpowers/plans/2026-11-27-esqueleto-laravel.md`](docs/superpowers/plans/2026-11-27-esqueleto-laravel.md)
+(plan de implementación) para el alcance detallado. La documentación de
+negocio original vive en `../DevAI_nw/APP-CafeSIGEV-Laravel/`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Levantar el proyecto
 
-## Learning Laravel
+1. `composer install`
+2. `npm install`
+3. Copiar `.env.example` a `.env` y ajustar:
+   - `DB_PASSWORD` con la clave real del usuario `cafesigev_app`.
+   - `DB_PORT` si tu MySQL local no escucha en el puerto por defecto (ver
+     "Problemas comunes en Windows" abajo).
+4. `php artisan key:generate`
+5. Crear **dos** bases de datos vacías — la de la aplicación y la de pruebas —
+   y dar permisos al usuario de la aplicación sobre ambas:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+   ```sql
+   CREATE DATABASE cafesigev CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+   CREATE DATABASE cafesigev_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+   GRANT ALL PRIVILEGES ON cafesigev.* TO 'cafesigev_app'@'%';
+   GRANT ALL PRIVILEGES ON cafesigev_testing.* TO 'cafesigev_app'@'%';
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+6. `php artisan migrate --seed`
+7. `npm run build` (o `npm run dev` en desarrollo)
+8. `php artisan serve`
 
-## Laravel Sponsors
+El seeder crea los tres roles del sistema (**Administrador**, **Vendedor**,
+**Cliente**) con sus permisos, y un usuario administrador semilla:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- Usuario: `admin@cafesigev.com`
+- Contraseña: `CafeSigev2026!`
 
-### Premium Partners
+**Cambia esta contraseña antes de cualquier entorno distinto a desarrollo
+local.**
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Pruebas
 
-## Contributing
+```bash
+php artisan test
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Los tests usan la base de datos `cafesigev_testing` (configurada en
+`phpunit.xml`), separada de `cafesigev`. Si no la creaste en el paso 5, los
+tests fallan con un error de conexión/acceso a la base de datos.
 
-## Code of Conduct
+## Notas de configuración
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`.env.example` fija `SESSION_DRIVER=file`, `QUEUE_CONNECTION=sync` y
+`CACHE_STORE=file` en vez de los backends de base de datos por defecto de
+Laravel: el proyecto no usa colas ni cache, así que no hace falta crear
+tablas de `sessions`/`cache`/`jobs`.
 
-## Security Vulnerabilities
+## Problemas comunes en Windows
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Si `php artisan migrate` falla al conectar en el puerto 3306, es posible que
+tengas un servicio `MySQL80` de Windows ya escuchando ahí (con una contraseña
+de root que no conoces) y una instalación de MySQL distinta corriendo en otro
+puerto (por ejemplo 3307) para uso de desarrollo. Revisa en qué puerto
+escucha el MySQL que sí puedes administrar y ajusta `DB_PORT` en tu `.env`
+en consecuencia.
 
-## License
+## Qué NO incluye este esqueleto
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Ningún CRUD de negocio (cafés, ventas, inventario, fincas, etc.). Ver el
+diseño y el plan enlazados arriba para el detalle de lo que sí construye cada
+tarea.

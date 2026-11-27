@@ -1,0 +1,23 @@
+<?php
+// tests/Feature/SeedersTest.php
+
+use App\Models\Usuario;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+test('seeding creates 3 roles, 29 permisos and the admin user with a working password', function () {
+    $this->seed();
+
+    expect(DB::table('roles')->count())->toBe(3);
+    expect(DB::table('permisos')->count())->toBe(29);
+    expect(DB::table('rol_permisos')->where('rol_id', 1)->count())->toBe(26);
+    expect(DB::table('rol_permisos')->where('rol_id', 2)->count())->toBe(8);
+    expect(DB::table('rol_permisos')->where('rol_id', 3)->count())->toBe(3);
+
+    $admin = Usuario::where('email', 'admin@cafesigev.com')->first();
+    expect($admin)->not->toBeNull();
+    expect(Hash::check('CafeSigev2026!', $admin->password_hash))->toBeTrue();
+    expect($admin->estado)->toBe('activo');
+});

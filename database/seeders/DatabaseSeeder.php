@@ -16,6 +16,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        //
+        $this->call([
+            RolesPermisosSeeder::class,
+            UsuarioAdminSeeder::class,
+            DatosArranqueSeeder::class,
+        ]);
     }
 }

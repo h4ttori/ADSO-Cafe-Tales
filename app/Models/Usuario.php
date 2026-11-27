@@ -10,7 +10,7 @@ class Usuario extends Authenticatable implements AuthenticatableContract
 {
     protected $table = 'usuarios';
     public $timestamps = false;
-    protected $fillable = ['nombre', 'email', 'password_hash', 'rol_id', 'estado'];
+    protected $fillable = ['nombre', 'email', 'password_hash', 'rol_id', 'estado', 'insignia_barista'];
     protected $hidden = ['password_hash'];
 
     public function rol(): BelongsTo

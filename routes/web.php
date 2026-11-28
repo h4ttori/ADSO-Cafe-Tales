@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\RolPermisoController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,4 +22,7 @@ Route::middleware(['auth', 'zona:administrador'])->group(function () {
     Route::get('/usuarios/{usuario}/editar', [UsuarioController::class, 'edit'])->name('usuarios.edit');
     Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
     Route::post('/usuarios/{usuario}/estado', [UsuarioController::class, 'toggleEstado'])->name('usuarios.estado');
+
+    Route::get('/roles/permisos', [RolPermisoController::class, 'edit'])->name('roles.permisos.edit');
+    Route::post('/roles/permisos', [RolPermisoController::class, 'update'])->name('roles.permisos.update');
 });

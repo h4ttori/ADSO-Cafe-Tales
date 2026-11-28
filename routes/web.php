@@ -11,7 +11,7 @@ Route::post('/login', [LoginController::class, 'store'])->name('login.store')->m
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout')->middleware('auth');
 
 Route::get('/registro', [RegistroController::class, 'create'])->name('registro')->middleware('guest');
-Route::post('/registro', [RegistroController::class, 'store'])->name('registro.store')->middleware('guest');
+Route::post('/registro', [RegistroController::class, 'store'])->name('registro.store')->middleware(['guest', 'throttle:5,1']);
 
 Route::get('/', fn () => view('inicio'))->middleware('auth');
 

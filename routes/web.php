@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\RolPermisoController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -8,6 +9,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/login', [LoginController::class, 'create'])->name('login')->middleware('guest');
 Route::post('/login', [LoginController::class, 'store'])->name('login.store')->middleware(['guest', 'throttle:5,1']);
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout')->middleware('auth');
+
+Route::get('/registro', [RegistroController::class, 'create'])->name('registro')->middleware('guest');
+Route::post('/registro', [RegistroController::class, 'store'])->name('registro.store')->middleware('guest');
 
 Route::get('/', fn () => view('inicio'))->middleware('auth');
 

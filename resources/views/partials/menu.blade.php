@@ -20,6 +20,9 @@
             @if (\App\Support\Autorizacion::tienePermiso('USR_ADMINISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/usuarios') }}">Usuarios</a></li>
             @endif
+            @if (\App\Support\Autorizacion::tienePermiso('ROL_ADMINISTRAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('roles.permisos.edit') }}">Permisos</a></li>
+            @endif
         </ul>
         <form method="POST" action="{{ route('logout') }}" class="ms-auto">
             @csrf

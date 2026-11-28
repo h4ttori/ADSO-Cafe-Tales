@@ -42,6 +42,10 @@ class RolPermisoController extends Controller
         $rol = Rol::findOrFail($datos['rol_id']);
         $permisoIds = $datos['permisos'] ?? [];
 
+        // RN-USR-007: única comparación por nombre de rol permitida en el
+        // proyecto (misma excepción que ZonaAcceso) — es una regla
+        // estructural sobre el rol Administrador en sí, no una
+        // autorización general, que siempre se decide por permiso.
         if ($rol->nombre === 'Administrador') {
             $idRolAdministrar = Permiso::where('codigo', 'ROL_ADMINISTRAR')->value('id');
 

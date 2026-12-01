@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\RolPermisoController;
+use App\Http\Controllers\TipoEtiquetaController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,4 +38,11 @@ Route::middleware(['auth', 'zona:administrador'])->group(function () {
     Route::get('/categorias/{categoria}/editar', [CategoriaController::class, 'edit'])->name('categorias.edit');
     Route::put('/categorias/{categoria}', [CategoriaController::class, 'update'])->name('categorias.update');
     Route::post('/categorias/{categoria}/estado', [CategoriaController::class, 'toggleEstado'])->name('categorias.estado');
+
+    Route::get('/etiquetas/tipos', [TipoEtiquetaController::class, 'index'])->name('etiquetas.tipos.index');
+    Route::get('/etiquetas/tipos/crear', [TipoEtiquetaController::class, 'create'])->name('etiquetas.tipos.create');
+    Route::post('/etiquetas/tipos', [TipoEtiquetaController::class, 'store'])->name('etiquetas.tipos.store');
+    Route::get('/etiquetas/tipos/{tipoEtiqueta}/editar', [TipoEtiquetaController::class, 'edit'])->name('etiquetas.tipos.edit');
+    Route::put('/etiquetas/tipos/{tipoEtiqueta}', [TipoEtiquetaController::class, 'update'])->name('etiquetas.tipos.update');
+    Route::post('/etiquetas/tipos/{tipoEtiqueta}/estado', [TipoEtiquetaController::class, 'toggleEstado'])->name('etiquetas.tipos.estado');
 });

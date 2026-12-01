@@ -18,7 +18,7 @@ class EtiquetaController extends Controller
         $this->requierePermiso('ETQ_ADMINISTRAR');
 
         $tipos = TipoEtiqueta::orderBy('orden')->get();
-        $tipoSeleccionadoId = (int) $request->query('tipo', $tipos->first()->id ?? 0);
+        $tipoSeleccionadoId = (int) $request->query('tipo', $tipos->first()?->id ?? 0);
         $tipoSeleccionado = $tipos->firstWhere('id', $tipoSeleccionadoId);
 
         return view('etiquetas.listar', [

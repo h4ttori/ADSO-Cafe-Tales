@@ -42,6 +42,6 @@
         </div>
 
         <button type="submit" class="btn btn-primary">Guardar</button>
-        <a href="{{ route('etiquetas.index') }}" class="btn btn-outline-secondary">Cancelar</a>
+        <a href="{{ route('etiquetas.index', ['tipo' => $etiqueta->tipo_etiqueta_id ?? $tipoSeleccionadoId]) }}" class="btn btn-outline-secondary">Cancelar</a>
     </form>
 @endsection

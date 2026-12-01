@@ -85,3 +85,12 @@ test('a Vendedor cannot reach any etiquetas route, even with a valid id', functi
     $this->put("/etiquetas/{$etiqueta->id}", ['tipo_etiqueta_id' => $tipoEspecie->id, 'nombre' => 'x'])->assertForbidden();
     $this->post("/etiquetas/{$etiqueta->id}/estado")->assertForbidden();
 });
+
+test('listing etiquetas when no tipo de etiqueta exists at all shows a friendly message, not a crash', function () {
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    DB::table('etiquetas')->delete();
+    DB::table('tipos_etiqueta')->delete();
+
+    $this->get('/etiquetas')->assertOk()->assertSee('No hay tipos de etiqueta registrados todavía.');
+});

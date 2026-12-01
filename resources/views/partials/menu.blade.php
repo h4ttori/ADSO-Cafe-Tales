@@ -17,6 +17,12 @@
             @if (\App\Support\Autorizacion::tienePermiso('RPT_VER'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/reportes') }}">Reportes</a></li>
             @endif
+            @if (\App\Support\Autorizacion::tienePermiso('CAT_ADMINISTRAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('categorias.index') }}">Categorías</a></li>
+            @endif
+            @if (\App\Support\Autorizacion::tienePermiso('ETQ_ADMINISTRAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('etiquetas.tipos.index') }}">Etiquetas</a></li>
+            @endif
             @if (\App\Support\Autorizacion::tienePermiso('USR_ADMINISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/usuarios') }}">Usuarios</a></li>
             @endif

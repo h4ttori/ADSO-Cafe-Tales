@@ -5,6 +5,8 @@ use App\Models\Finca;
 use App\Models\Producto;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -174,4 +176,68 @@ test('an invalid porcentaje_iva or unidad_medida fails validation', function () 
     ]));
 
     $response->assertSessionHasErrors(['porcentaje_iva', 'unidad_medida']);
+});
+
+test('uploading a valid image stores it on the r2 disk and persists its path', function () {
+    Storage::fake('r2');
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $imagen = UploadedFile::fake()->image('cafe.jpg', 600, 600)->size(500);
+
+    $this->post('/productos', datosProducto($this->categoriaId, ['imagen' => $imagen]))->assertRedirect('/productos');
+
+    $creado = Producto::where('codigo', 'CAF-100')->first();
+    expect($creado->imagen)->not->toBeNull();
+    Storage::disk('r2')->assertExists($creado->imagen);
+});
+
+test('an image with an invalid mime type or oversized file is rejected', function () {
+    Storage::fake('r2');
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $archivoInvalido = UploadedFile::fake()->create('documento.pdf', 100, 'application/pdf');
+
+    $response = $this->post('/productos', datosProducto($this->categoriaId, ['imagen' => $archivoInvalido]));
+
+    $response->assertSessionHasErrors('imagen');
+});
+
+test('replacing a producto image deletes the old file and stores the new one', function () {
+    Storage::fake('r2');
+    $vendedor = crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->post('/productos', datosProducto($this->categoriaId, [
+        'imagen' => UploadedFile::fake()->image('original.jpg')->size(300),
+    ]));
+    $creado = Producto::where('codigo', 'CAF-100')->first();
+    $rutaOriginal = $creado->imagen;
+
+    $this->put("/productos/{$creado->id}", datosProducto($this->categoriaId, [
+        'imagen' => UploadedFile::fake()->image('nueva.jpg')->size(300),
+    ]));
+
+    $creado->refresh();
+    Storage::disk('r2')->assertMissing($rutaOriginal);
+    Storage::disk('r2')->assertExists($creado->imagen);
+});
+
+test('checking remove-imagen on update deletes the file and clears the field', function () {
+    Storage::fake('r2');
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->post('/productos', datosProducto($this->categoriaId, [
+        'imagen' => UploadedFile::fake()->image('original.jpg')->size(300),
+    ]));
+    $creado = Producto::where('codigo', 'CAF-100')->first();
+    $rutaOriginal = $creado->imagen;
+
+    $this->put("/productos/{$creado->id}", datosProducto($this->categoriaId, ['quitar_imagen' => '1']));
+
+    $creado->refresh();
+    expect($creado->imagen)->toBeNull();
+    Storage::disk('r2')->assertMissing($rutaOriginal);
 });

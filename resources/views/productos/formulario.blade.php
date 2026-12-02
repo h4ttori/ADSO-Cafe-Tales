@@ -16,7 +16,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ $producto ? route('productos.update', $producto) : route('productos.store') }}" style="max-width: 40rem;">
+    <form method="POST" action="{{ $producto ? route('productos.update', $producto) : route('productos.store') }}" enctype="multipart/form-data" style="max-width: 40rem;">
         @csrf
         @if ($producto)
             @method('PUT')
@@ -110,6 +110,20 @@
             <label for="cantidad_minima" class="form-label">Cantidad mínima</label>
             <input type="number" name="cantidad_minima" id="cantidad_minima" class="form-control" min="0" required
                 value="{{ old('cantidad_minima', $producto->cantidad_minima ?? 0) }}">
+        </div>
+
+        <div class="mb-3">
+            <label for="imagen" class="form-label">Imagen</label>
+            @if ($producto?->imagen)
+                <div class="mb-2">
+                    <img src="{{ Illuminate\Support\Facades\Storage::disk('r2')->url($producto->imagen) }}" alt="{{ $producto->nombre }}" style="max-width: 150px;">
+                </div>
+                <div class="form-check mb-2">
+                    <input type="checkbox" name="quitar_imagen" value="1" id="quitar_imagen" class="form-check-input">
+                    <label for="quitar_imagen" class="form-check-label">Quitar imagen actual</label>
+                </div>
+            @endif
+            <input type="file" name="imagen" id="imagen" class="form-control" accept=".jpg,.jpeg,.png,.webp">
         </div>
 
         <button type="submit" class="btn btn-primary">Guardar</button>

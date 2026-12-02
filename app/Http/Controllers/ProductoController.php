@@ -10,6 +10,7 @@ use App\Support\Autorizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -53,6 +54,10 @@ class ProductoController extends Controller
 
         $datos = $this->validarDatos($request);
 
+        if ($request->hasFile('imagen')) {
+            $datos['imagen'] = $request->file('imagen')->store('productos', 'r2');
+        }
+
         Producto::create($datos + [
             'vendedor_id' => Auth::id(),
             'estado' => 'activo',
@@ -82,6 +87,18 @@ class ProductoController extends Controller
         $this->autorizarPropietario($producto->vendedor_id, 'PRO_VER_TODAS');
 
         $datos = $this->validarDatos($request, $producto);
+
+        if ($request->hasFile('imagen')) {
+            if ($producto->imagen) {
+                Storage::disk('r2')->delete($producto->imagen);
+            }
+            $datos['imagen'] = $request->file('imagen')->store('productos', 'r2');
+        } elseif ($request->boolean('quitar_imagen')) {
+            if ($producto->imagen) {
+                Storage::disk('r2')->delete($producto->imagen);
+            }
+            $datos['imagen'] = null;
+        }
 
         $producto->update($datos);
 
@@ -125,6 +142,7 @@ class ProductoController extends Controller
             'unidad_medida' => ['required', 'string', Rule::in(self::UNIDADES_MEDIDA)],
             'cantidad_disponible' => ['required', 'integer', 'min:0'],
             'cantidad_minima' => ['required', 'integer', 'min:0'],
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $validator->after(function ($validator) use ($request) {

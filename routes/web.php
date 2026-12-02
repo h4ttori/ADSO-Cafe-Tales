@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\EtiquetaController;
 use App\Http\Controllers\FincaController;
+use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\RolPermisoController;
 use App\Http\Controllers\TipoEtiquetaController;
 use App\Http\Controllers\UsuarioController;
@@ -19,10 +20,6 @@ Route::post('/registro', [RegistroController::class, 'store'])->name('registro.s
 
 Route::get('/', fn () => view('inicio'))->middleware('auth');
 
-// Ruta de prueba de zona — provisional, se reemplaza cuando aterrice
-// 03-PRO-Productos.
-Route::get('/productos', fn () => 'Zona personal: OK')->middleware(['auth', 'zona:personal']);
-
 Route::middleware(['auth', 'zona:personal'])->group(function () {
     Route::get('/fincas', [FincaController::class, 'index'])->name('fincas.index');
     Route::get('/fincas/crear', [FincaController::class, 'create'])->name('fincas.create');
@@ -30,6 +27,15 @@ Route::middleware(['auth', 'zona:personal'])->group(function () {
     Route::get('/fincas/{finca}/editar', [FincaController::class, 'edit'])->name('fincas.edit');
     Route::put('/fincas/{finca}', [FincaController::class, 'update'])->name('fincas.update');
     Route::post('/fincas/{finca}/estado', [FincaController::class, 'toggleEstado'])->name('fincas.estado');
+});
+
+Route::middleware(['auth', 'zona:personal'])->group(function () {
+    Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');
+    Route::get('/productos/crear', [ProductoController::class, 'create'])->name('productos.create');
+    Route::post('/productos', [ProductoController::class, 'store'])->name('productos.store');
+    Route::get('/productos/{producto}/editar', [ProductoController::class, 'edit'])->name('productos.edit');
+    Route::put('/productos/{producto}', [ProductoController::class, 'update'])->name('productos.update');
+    Route::post('/productos/{producto}/estado', [ProductoController::class, 'toggleEstado'])->name('productos.estado');
 });
 
 Route::middleware(['auth', 'zona:administrador'])->group(function () {

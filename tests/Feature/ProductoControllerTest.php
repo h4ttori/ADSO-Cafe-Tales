@@ -1,0 +1,177 @@
+<?php
+// tests/Feature/ProductoControllerTest.php
+
+use App\Models\Finca;
+use App\Models\Producto;
+use App\Models\Usuario;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed();
+    $this->categoriaId = DB::table('categorias')->where('nombre', 'Café en grano')->value('id');
+});
+
+function crearVendedor(string $email): Usuario
+{
+    DB::table('usuarios')->insert([
+        'nombre' => 'Vendedor ' . $email, 'email' => $email,
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+
+    return Usuario::where('email', $email)->first();
+}
+
+function datosProducto(int $categoriaId, array $overrides = []): array
+{
+    return array_merge([
+        'codigo' => 'CAF-100',
+        'nombre' => 'Café Especial',
+        'descripcion' => 'Lote de prueba',
+        'categoria_id' => $categoriaId,
+        'finca_id' => '',
+        'precio_compra' => 10000,
+        'precio_venta' => 15000,
+        'porcentaje_iva' => 19,
+        'unidad_medida' => 'LB',
+        'cantidad_disponible' => 50,
+        'cantidad_minima' => 5,
+    ], $overrides);
+}
+
+test('a Vendedor can create, list, edit, and deactivate their own producto', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+    $vendedor = Usuario::where('email', 'vendedor.uno@cafesigev.com')->first();
+
+    $this->get('/productos')->assertOk();
+
+    $this->post('/productos', datosProducto($this->categoriaId))->assertRedirect('/productos');
+
+    $creado = Producto::where('codigo', 'CAF-100')->first();
+    expect($creado)->not->toBeNull();
+    expect($creado->vendedor_id)->toBe($vendedor->id);
+    expect($creado->estado)->toBe('activo');
+
+    $this->get("/productos/{$creado->id}/editar")->assertOk();
+
+    $this->put("/productos/{$creado->id}", datosProducto($this->categoriaId, ['nombre' => 'Café Especial Reserva']))
+        ->assertRedirect('/productos');
+    expect($creado->refresh()->nombre)->toBe('Café Especial Reserva');
+
+    $this->post("/productos/{$creado->id}/estado")->assertRedirect('/productos');
+    expect($creado->refresh()->estado)->toBe('inactivo');
+});
+
+test('a second Vendedor cannot view, edit, update, or deactivate another Vendedors producto', function () {
+    $vendedorUno = crearVendedor('vendedor.uno@cafesigev.com');
+    DB::table('productos')->insert(datosProducto($this->categoriaId, [
+        'codigo' => 'CAF-200', 'nombre' => 'Producto Ajeno', 'vendedor_id' => $vendedorUno->id,
+        'finca_id' => null, 'estado' => 'activo',
+    ]));
+    $productoAjeno = Producto::where('codigo', 'CAF-200')->first();
+
+    crearVendedor('vendedor.dos@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.dos@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->get("/productos/{$productoAjeno->id}/editar")->assertForbidden();
+    $this->put("/productos/{$productoAjeno->id}", datosProducto($this->categoriaId))->assertForbidden();
+    $this->post("/productos/{$productoAjeno->id}/estado")->assertForbidden();
+
+    $this->get('/productos')->assertOk()->assertDontSee('Producto Ajeno');
+});
+
+test('an Administrador can edit and deactivate any Vendedors producto, and sees all of them in the list', function () {
+    $vendedorUno = crearVendedor('vendedor.uno@cafesigev.com');
+    DB::table('productos')->insert(datosProducto($this->categoriaId, [
+        'codigo' => 'CAF-300', 'nombre' => 'Producto Ajeno', 'vendedor_id' => $vendedorUno->id,
+        'finca_id' => null, 'estado' => 'activo',
+    ]));
+    $productoAjeno = Producto::where('codigo', 'CAF-300')->first();
+
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $this->get('/productos')->assertOk()->assertSee('Producto Ajeno');
+
+    $this->put("/productos/{$productoAjeno->id}", datosProducto($this->categoriaId, ['nombre' => 'Producto Renombrado']))
+        ->assertRedirect('/productos');
+    expect($productoAjeno->refresh()->nombre)->toBe('Producto Renombrado');
+
+    $this->post("/productos/{$productoAjeno->id}/estado")->assertRedirect('/productos');
+    expect($productoAjeno->refresh()->estado)->toBe('inactivo');
+});
+
+test('a Cliente cannot reach any productos route', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Cliente Uno', 'email' => 'cliente.uno@cafesigev.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'cliente.uno@cafesigev.com', 'password' => 'Cliente2026!']);
+
+    $this->get('/productos')->assertForbidden();
+    $this->get('/productos/crear')->assertForbidden();
+});
+
+test('a Vendedor cannot assign a finca that belongs to another Vendedor', function () {
+    $vendedorUno = crearVendedor('vendedor.uno@cafesigev.com');
+    DB::table('fincas')->insert([
+        'nombre' => 'Finca Ajena', 'latitud' => 4.0, 'longitud' => -74.0,
+        'usuario_id' => $vendedorUno->id, 'estado' => 'activo',
+    ]);
+    $fincaAjena = Finca::where('nombre', 'Finca Ajena')->first();
+
+    crearVendedor('vendedor.dos@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.dos@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $response = $this->post('/productos', datosProducto($this->categoriaId, ['finca_id' => $fincaAjena->id]));
+
+    $response->assertSessionHasErrors('finca_id');
+});
+
+test('an inactive or nonexistent categoria fails validation', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    DB::table('categorias')->insert(['nombre' => 'Inactiva', 'estado' => 'inactivo']);
+    $categoriaInactivaId = DB::table('categorias')->where('nombre', 'Inactiva')->value('id');
+
+    $response = $this->post('/productos', datosProducto($categoriaInactivaId));
+
+    $response->assertSessionHasErrors('categoria_id');
+});
+
+test('creating a producto with a duplicate codigo fails validation', function () {
+    $vendedor = crearVendedor('vendedor.uno@cafesigev.com');
+    DB::table('productos')->insert(datosProducto($this->categoriaId, [
+        'codigo' => 'CAF-400', 'nombre' => 'Original', 'vendedor_id' => $vendedor->id,
+        'finca_id' => null, 'estado' => 'activo',
+    ]));
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $response = $this->post('/productos', datosProducto($this->categoriaId, ['codigo' => 'CAF-400']));
+
+    $response->assertSessionHasErrors('codigo');
+});
+
+test('a precio_venta lower than precio_compra fails validation', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $response = $this->post('/productos', datosProducto($this->categoriaId, [
+        'precio_compra' => 20000, 'precio_venta' => 15000,
+    ]));
+
+    $response->assertSessionHasErrors('precio_venta');
+});
+
+test('an invalid porcentaje_iva or unidad_medida fails validation', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $response = $this->post('/productos', datosProducto($this->categoriaId, [
+        'porcentaje_iva' => 7, 'unidad_medida' => 'TONELADA',
+    ]));
+
+    $response->assertSessionHasErrors(['porcentaje_iva', 'unidad_medida']);
+});

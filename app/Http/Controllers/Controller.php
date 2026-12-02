@@ -20,4 +20,11 @@ abstract class Controller
 
         abort_unless(Autorizacion::tienePermiso($permisoVerTodos), 403);
     }
+
+    protected function requiereAlgunPermiso(array $codigos): void
+    {
+        $tienePermiso = collect($codigos)->contains(fn (string $codigo) => Autorizacion::tienePermiso($codigo));
+
+        abort_unless($tienePermiso, 403);
+    }
 }

@@ -89,10 +89,16 @@ class ProductoController extends Controller
         $datos = $this->validarDatos($request, $producto);
 
         if ($request->hasFile('imagen')) {
-            if ($producto->imagen) {
-                Storage::disk('r2')->delete($producto->imagen);
+            $rutaAnterior = $producto->imagen;
+            $nuevaRuta = $request->file('imagen')->store('productos', 'r2');
+
+            if ($nuevaRuta !== false) {
+                $datos['imagen'] = $nuevaRuta;
+
+                if ($rutaAnterior) {
+                    Storage::disk('r2')->delete($rutaAnterior);
+                }
             }
-            $datos['imagen'] = $request->file('imagen')->store('productos', 'r2');
         } elseif ($request->boolean('quitar_imagen')) {
             if ($producto->imagen) {
                 Storage::disk('r2')->delete($producto->imagen);

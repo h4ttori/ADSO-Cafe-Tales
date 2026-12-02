@@ -64,11 +64,13 @@
             </select>
         </div>
 
-        <div class="mb-3">
-            <label for="precio_compra" class="form-label">Precio de compra</label>
-            <input type="number" step="0.01" name="precio_compra" id="precio_compra" class="form-control" min="0" required
-                value="{{ old('precio_compra', $producto->precio_compra ?? '') }}">
-        </div>
+        @if (\App\Support\Autorizacion::tienePermiso('PRO_VER_COSTOS'))
+            <div class="mb-3">
+                <label for="precio_compra" class="form-label">Precio de compra</label>
+                <input type="number" step="0.01" name="precio_compra" id="precio_compra" class="form-control" min="0" required
+                    value="{{ old('precio_compra', $producto->precio_compra ?? '') }}">
+            </div>
+        @endif
 
         <div class="mb-3">
             <label for="precio_venta" class="form-label">Precio de venta</label>

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Rol;
 use App\Models\Usuario;
-use App\Support\Autorizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -90,8 +89,4 @@ class UsuarioController extends Controller
         return redirect()->route('usuarios.index')->with('exito', 'Estado actualizado.');
     }
 
-    private function requierePermiso(string $codigo): void
-    {
-        abort_unless(Autorizacion::tienePermiso($codigo), 403);
-    }
 }

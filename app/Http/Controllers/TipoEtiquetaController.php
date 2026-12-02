@@ -4,7 +4,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\TipoEtiqueta;
-use App\Support\Autorizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -77,8 +76,4 @@ class TipoEtiquetaController extends Controller
         return redirect()->route('etiquetas.tipos.index')->with('exito', 'Estado actualizado.');
     }
 
-    private function requierePermiso(string $codigo): void
-    {
-        abort_unless(Autorizacion::tienePermiso($codigo), 403);
-    }
 }

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Etiqueta;
 use App\Models\TipoEtiqueta;
-use App\Support\Autorizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -97,8 +96,4 @@ class EtiquetaController extends Controller
         return redirect()->route('etiquetas.index', ['tipo' => $etiqueta->tipo_etiqueta_id])->with('exito', 'Estado actualizado.');
     }
 
-    private function requierePermiso(string $codigo): void
-    {
-        abort_unless(Autorizacion::tienePermiso($codigo), 403);
-    }
 }

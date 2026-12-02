@@ -4,7 +4,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categoria;
-use App\Support\Autorizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -73,8 +72,4 @@ class CategoriaController extends Controller
         return redirect()->route('categorias.index')->with('exito', 'Estado actualizado.');
     }
 
-    private function requierePermiso(string $codigo): void
-    {
-        abort_unless(Autorizacion::tienePermiso($codigo), 403);
-    }
 }

@@ -26,6 +26,9 @@
             @if (\App\Support\Autorizacion::tienePermiso('FIN_ADMINISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ route('fincas.index') }}">Fincas</a></li>
             @endif
+            @if (\App\Support\Autorizacion::tienePermiso('PRO_CREAR') || \App\Support\Autorizacion::tienePermiso('PRO_EDITAR') || \App\Support\Autorizacion::tienePermiso('PRO_DESACTIVAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('productos.index') }}">Productos</a></li>
+            @endif
             @if (\App\Support\Autorizacion::tienePermiso('USR_ADMINISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/usuarios') }}">Usuarios</a></li>
             @endif

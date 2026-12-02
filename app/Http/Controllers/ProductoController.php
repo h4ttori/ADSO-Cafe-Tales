@@ -147,7 +147,12 @@ class ProductoController extends Controller
 
     private function validarDatos(Request $request, ?Producto $producto = null): array
     {
-        $request->merge(['etiquetas' => array_values(array_filter($request->input('etiquetas', []), fn ($v) => $v !== ''))]);
+        $idsTiposUnicos = TipoEtiqueta::where('seleccion_multiple', false)->pluck('id');
+        $etiquetasDeTiposUnicos = $idsTiposUnicos->flatMap(
+            fn ($tipoId) => (array) $request->input("etiquetas_tipo_{$tipoId}", [])
+        );
+        $etiquetasCombinadas = collect((array) $request->input('etiquetas', []))->merge($etiquetasDeTiposUnicos);
+        $request->merge(['etiquetas' => $etiquetasCombinadas->filter(fn ($v) => $v !== '')->values()->all()]);
 
         $validator = Validator::make($request->all(), [
             'codigo' => ['required', 'string', 'max:30', Rule::unique('productos', 'codigo')->ignore($producto?->id)],

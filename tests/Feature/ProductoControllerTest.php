@@ -280,3 +280,60 @@ test('selecting multiple etiquetas of a multi-selection tipo succeeds and syncs 
 
     expect($creado->etiquetas()->pluck('etiquetas.id')->all())->toBe([$idsEtiquetas[0]]);
 });
+
+test('selecting one etiqueta from each of two different single-selection tipos persists both', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $tipoTuesteId = DB::table('tipos_etiqueta')->where('nombre', 'Perfil de tueste')->value('id');
+    $tipoEspecieId = DB::table('tipos_etiqueta')->where('nombre', 'Especie')->value('id');
+    DB::table('etiquetas')->insert([
+        ['tipo_etiqueta_id' => $tipoTuesteId, 'nombre' => 'Claro', 'estado' => 'activo'],
+        ['tipo_etiqueta_id' => $tipoEspecieId, 'nombre' => 'Arábica', 'estado' => 'activo'],
+    ]);
+    $idTueste = DB::table('etiquetas')->where('nombre', 'Claro')->value('id');
+    $idEspecie = DB::table('etiquetas')->where('nombre', 'Arábica')->value('id');
+
+    $this->post('/productos', datosProducto($this->categoriaId, [
+        'etiquetas_tipo_' . $tipoTuesteId => [$idTueste],
+        'etiquetas_tipo_' . $tipoEspecieId => [$idEspecie],
+    ]))->assertRedirect('/productos');
+
+    $creado = Producto::where('codigo', 'CAF-100')->first();
+    expect($creado->etiquetas()->pluck('etiquetas.id')->sort()->values()->all())
+        ->toBe(collect([$idTueste, $idEspecie])->sort()->values()->all());
+});
+
+test('the create form renders a distinct radio name per single-selection tipo', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $tipoTuesteId = DB::table('tipos_etiqueta')->where('nombre', 'Perfil de tueste')->value('id');
+    $tipoEspecieId = DB::table('tipos_etiqueta')->where('nombre', 'Especie')->value('id');
+    DB::table('etiquetas')->insert([
+        ['tipo_etiqueta_id' => $tipoTuesteId, 'nombre' => 'Claro', 'estado' => 'activo'],
+        ['tipo_etiqueta_id' => $tipoEspecieId, 'nombre' => 'Arábica', 'estado' => 'activo'],
+    ]);
+
+    $response = $this->get('/productos/crear');
+
+    $response->assertSee('name="etiquetas_tipo_' . $tipoTuesteId . '[]"', false);
+    $response->assertSee('name="etiquetas_tipo_' . $tipoEspecieId . '[]"', false);
+});
+
+test('deselecting all etiquetas on update clears the pivot', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $tipoMultipleId = DB::table('tipos_etiqueta')->where('nombre', 'Variedad')->value('id');
+    DB::table('etiquetas')->insert(['tipo_etiqueta_id' => $tipoMultipleId, 'nombre' => 'Caturra', 'estado' => 'activo']);
+    $idEtiqueta = DB::table('etiquetas')->where('nombre', 'Caturra')->value('id');
+
+    $this->post('/productos', datosProducto($this->categoriaId, ['etiquetas' => [$idEtiqueta]]));
+    $creado = Producto::where('codigo', 'CAF-100')->first();
+    expect($creado->etiquetas()->count())->toBe(1);
+
+    $this->put("/productos/{$creado->id}", datosProducto($this->categoriaId))->assertRedirect('/productos');
+
+    expect($creado->etiquetas()->count())->toBe(0);
+});

@@ -133,16 +133,17 @@
                 @if ($tipo->etiquetas->isNotEmpty())
                     <fieldset class="mb-2">
                         <legend class="h6">{{ $tipo->nombre }}</legend>
+                        @php $nombreCampo = $tipo->seleccion_multiple ? 'etiquetas[]' : "etiquetas_tipo_{$tipo->id}[]"; @endphp
                         @if (! $tipo->seleccion_multiple)
                             <div class="form-check">
-                                <input type="radio" name="etiquetas[]" value="" id="tipo_{{ $tipo->id }}_ninguna" class="form-check-input"
+                                <input type="radio" name="{{ $nombreCampo }}" value="" id="tipo_{{ $tipo->id }}_ninguna" class="form-check-input"
                                     @checked(! collect($tipo->etiquetas->pluck('id'))->intersect($etiquetasSeleccionadas)->count())>
                                 <label for="tipo_{{ $tipo->id }}_ninguna" class="form-check-label">Ninguna</label>
                             </div>
                         @endif
                         @foreach ($tipo->etiquetas as $etiqueta)
                             <div class="form-check">
-                                <input type="{{ $tipo->seleccion_multiple ? 'checkbox' : 'radio' }}" name="etiquetas[]"
+                                <input type="{{ $tipo->seleccion_multiple ? 'checkbox' : 'radio' }}" name="{{ $nombreCampo }}"
                                     value="{{ $etiqueta->id }}" id="etiqueta_{{ $etiqueta->id }}" class="form-check-input"
                                     @checked(in_array($etiqueta->id, $etiquetasSeleccionadas))>
                                 <label for="etiqueta_{{ $etiqueta->id }}" class="form-check-label">{{ $etiqueta->nombre }}</label>

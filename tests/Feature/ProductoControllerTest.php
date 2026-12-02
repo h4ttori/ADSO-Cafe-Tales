@@ -241,3 +241,42 @@ test('checking remove-imagen on update deletes the file and clears the field', f
     expect($creado->imagen)->toBeNull();
     Storage::disk('r2')->assertMissing($rutaOriginal);
 });
+
+test('selecting two etiquetas of a single-selection tipo fails validation', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $tipoUnicoId = DB::table('tipos_etiqueta')->where('nombre', 'Perfil de tueste')->value('id');
+    DB::table('etiquetas')->insert([
+        ['tipo_etiqueta_id' => $tipoUnicoId, 'nombre' => 'Claro', 'estado' => 'activo'],
+        ['tipo_etiqueta_id' => $tipoUnicoId, 'nombre' => 'Oscuro', 'estado' => 'activo'],
+    ]);
+    $idsEtiquetas = DB::table('etiquetas')->where('tipo_etiqueta_id', $tipoUnicoId)->pluck('id')->all();
+
+    $response = $this->post('/productos', datosProducto($this->categoriaId, ['etiquetas' => $idsEtiquetas]));
+
+    $response->assertSessionHasErrors('etiquetas');
+});
+
+test('selecting multiple etiquetas of a multi-selection tipo succeeds and syncs the pivot', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $tipoMultipleId = DB::table('tipos_etiqueta')->where('nombre', 'Variedad')->value('id');
+    DB::table('etiquetas')->insert([
+        ['tipo_etiqueta_id' => $tipoMultipleId, 'nombre' => 'Caturra', 'estado' => 'activo'],
+        ['tipo_etiqueta_id' => $tipoMultipleId, 'nombre' => 'Castillo', 'estado' => 'activo'],
+    ]);
+    $idsEtiquetas = DB::table('etiquetas')->where('tipo_etiqueta_id', $tipoMultipleId)->pluck('id')->all();
+
+    $this->post('/productos', datosProducto($this->categoriaId, ['etiquetas' => $idsEtiquetas]))
+        ->assertRedirect('/productos');
+
+    $creado = Producto::where('codigo', 'CAF-100')->first();
+    expect($creado->etiquetas()->pluck('etiquetas.id')->sort()->values()->all())->toBe(collect($idsEtiquetas)->sort()->values()->all());
+
+    $this->put("/productos/{$creado->id}", datosProducto($this->categoriaId, ['etiquetas' => [$idsEtiquetas[0]]]))
+        ->assertRedirect('/productos');
+
+    expect($creado->etiquetas()->pluck('etiquetas.id')->all())->toBe([$idsEtiquetas[0]]);
+});

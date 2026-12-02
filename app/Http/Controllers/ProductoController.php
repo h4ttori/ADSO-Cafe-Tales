@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Models\Categoria;
 use App\Models\Finca;
 use App\Models\Producto;
+use App\Models\TipoEtiqueta;
 use App\Support\Autorizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,6 +46,7 @@ class ProductoController extends Controller
             'unidadesMedida' => self::UNIDADES_MEDIDA,
             'porcentajesIva' => self::PORCENTAJES_IVA,
             'sugerenciasCodigo' => $this->calcularSugerenciasCodigo(),
+            'tiposEtiqueta' => TipoEtiqueta::with(['etiquetas' => fn ($q) => $q->where('estado', 'activo')])->where('estado', 'activo')->orderBy('orden')->get(),
         ]);
     }
 
@@ -58,10 +60,14 @@ class ProductoController extends Controller
             $datos['imagen'] = $request->file('imagen')->store('productos', 'r2');
         }
 
-        Producto::create($datos + [
+        unset($datos['etiquetas']);
+
+        $producto = Producto::create($datos + [
             'vendedor_id' => Auth::id(),
             'estado' => 'activo',
         ]);
+
+        $producto->etiquetas()->sync($request->input('etiquetas', []));
 
         return redirect()->route('productos.index')->with('exito', 'Producto creado.');
     }
@@ -78,6 +84,7 @@ class ProductoController extends Controller
             'unidadesMedida' => self::UNIDADES_MEDIDA,
             'porcentajesIva' => self::PORCENTAJES_IVA,
             'sugerenciasCodigo' => [],
+            'tiposEtiqueta' => TipoEtiqueta::with(['etiquetas' => fn ($q) => $q->where('estado', 'activo')])->where('estado', 'activo')->orderBy('orden')->get(),
         ]);
     }
 
@@ -106,7 +113,11 @@ class ProductoController extends Controller
             $datos['imagen'] = null;
         }
 
+        unset($datos['etiquetas']);
+
         $producto->update($datos);
+
+        $producto->etiquetas()->sync($request->input('etiquetas', []));
 
         return redirect()->route('productos.index')->with('exito', 'Producto actualizado.');
     }
@@ -136,6 +147,8 @@ class ProductoController extends Controller
 
     private function validarDatos(Request $request, ?Producto $producto = null): array
     {
+        $request->merge(['etiquetas' => array_values(array_filter($request->input('etiquetas', []), fn ($v) => $v !== ''))]);
+
         $validator = Validator::make($request->all(), [
             'codigo' => ['required', 'string', 'max:30', Rule::unique('productos', 'codigo')->ignore($producto?->id)],
             'nombre' => ['required', 'string', 'max:120'],
@@ -149,6 +162,8 @@ class ProductoController extends Controller
             'cantidad_disponible' => ['required', 'integer', 'min:0'],
             'cantidad_minima' => ['required', 'integer', 'min:0'],
             'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'etiquetas' => ['nullable', 'array'],
+            'etiquetas.*' => ['integer', Rule::exists('etiquetas', 'id')->where('estado', 'activo')],
         ]);
 
         $validator->after(function ($validator) use ($request) {
@@ -163,6 +178,19 @@ class ProductoController extends Controller
             if ($request->filled('precio_compra') && $request->filled('precio_venta')
                 && (float) $request->input('precio_venta') < (float) $request->input('precio_compra')) {
                 $validator->errors()->add('precio_venta', 'El precio de venta debe ser mayor o igual al precio de compra.');
+            }
+
+            $idsEtiquetas = $request->input('etiquetas', []);
+            if (! empty($idsEtiquetas)) {
+                $tiposNoMultiplesConMasDeUna = \App\Models\Etiqueta::whereIn('id', $idsEtiquetas)
+                    ->with('tipoEtiqueta')
+                    ->get()
+                    ->groupBy('tipo_etiqueta_id')
+                    ->filter(fn ($grupo) => $grupo->count() > 1 && ! $grupo->first()->tipoEtiqueta->seleccion_multiple);
+
+                if ($tiposNoMultiplesConMasDeUna->isNotEmpty()) {
+                    $validator->errors()->add('etiquetas', 'Solo se permite una etiqueta por tipo de selección única.');
+                }
             }
         });
 

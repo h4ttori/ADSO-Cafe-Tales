@@ -126,6 +126,33 @@
             <input type="file" name="imagen" id="imagen" class="form-control" accept=".jpg,.jpeg,.png,.webp">
         </div>
 
+        <div class="mb-3">
+            <label class="form-label">Etiquetas</label>
+            @php $etiquetasSeleccionadas = old('etiquetas', $producto?->etiquetas->pluck('id')->all() ?? []); @endphp
+            @foreach ($tiposEtiqueta as $tipo)
+                @if ($tipo->etiquetas->isNotEmpty())
+                    <fieldset class="mb-2">
+                        <legend class="h6">{{ $tipo->nombre }}</legend>
+                        @if (! $tipo->seleccion_multiple)
+                            <div class="form-check">
+                                <input type="radio" name="etiquetas[]" value="" id="tipo_{{ $tipo->id }}_ninguna" class="form-check-input"
+                                    @checked(! collect($tipo->etiquetas->pluck('id'))->intersect($etiquetasSeleccionadas)->count())>
+                                <label for="tipo_{{ $tipo->id }}_ninguna" class="form-check-label">Ninguna</label>
+                            </div>
+                        @endif
+                        @foreach ($tipo->etiquetas as $etiqueta)
+                            <div class="form-check">
+                                <input type="{{ $tipo->seleccion_multiple ? 'checkbox' : 'radio' }}" name="etiquetas[]"
+                                    value="{{ $etiqueta->id }}" id="etiqueta_{{ $etiqueta->id }}" class="form-check-input"
+                                    @checked(in_array($etiqueta->id, $etiquetasSeleccionadas))>
+                                <label for="etiqueta_{{ $etiqueta->id }}" class="form-check-label">{{ $etiqueta->nombre }}</label>
+                            </div>
+                        @endforeach
+                    </fieldset>
+                @endif
+            @endforeach
+        </div>
+
         <button type="submit" class="btn btn-primary">Guardar</button>
         <a href="{{ route('productos.index') }}" class="btn btn-outline-secondary">Cancelar</a>
     </form>

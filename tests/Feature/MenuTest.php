@@ -37,3 +37,23 @@ test('the menu hides Categorías and Etiquetas for a Vendedor, who lacks both pe
 
     $this->get('/')->assertDontSee('Categorías')->assertDontSee('Etiquetas');
 });
+
+test('the menu shows Fincas for a Vendedor, who has FIN_ADMINISTRAR', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Vendedor Uno', 'email' => 'vendedor@cafesigev.com',
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->get('/')->assertSee('Fincas');
+});
+
+test('the menu hides Fincas for a Cliente, who lacks FIN_ADMINISTRAR', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Cliente Uno', 'email' => 'cliente@cafesigev.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'cliente@cafesigev.com', 'password' => 'Cliente2026!']);
+
+    $this->get('/')->assertDontSee('Fincas');
+});

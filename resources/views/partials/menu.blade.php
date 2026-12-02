@@ -23,6 +23,9 @@
             @if (\App\Support\Autorizacion::tienePermiso('ETQ_ADMINISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ route('etiquetas.tipos.index') }}">Etiquetas</a></li>
             @endif
+            @if (\App\Support\Autorizacion::tienePermiso('FIN_ADMINISTRAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('fincas.index') }}">Fincas</a></li>
+            @endif
             @if (\App\Support\Autorizacion::tienePermiso('USR_ADMINISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/usuarios') }}">Usuarios</a></li>
             @endif

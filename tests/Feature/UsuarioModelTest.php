@@ -15,6 +15,6 @@ test('usuario authenticates against password_hash and exposes its role permissio
     expect($admin->getAuthPassword())->toBe($admin->password_hash);
     expect(Hash::check('CafeSigev2026!', $admin->getAuthPassword()))->toBeTrue();
     expect($admin->rol->nombre)->toBe('Administrador');
-    expect($admin->rol->permisos()->pluck('codigo'))->toHaveCount(27);
+    expect($admin->rol->permisos()->pluck('codigo'))->toHaveCount(28);
     expect($admin->timestamps)->toBeFalse();
 });

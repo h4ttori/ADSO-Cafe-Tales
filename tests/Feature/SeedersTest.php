@@ -8,13 +8,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 // Falla hasta la Task 11 (modelo App\Models\Usuario todavía no existe) — no es una regresión.
-test('seeding creates 3 roles, 30 permisos and the admin user with a working password', function () {
+test('seeding creates 3 roles, 31 permisos and the admin user with a working password', function () {
     $this->seed();
 
     expect(DB::table('roles')->count())->toBe(3);
-    expect(DB::table('permisos')->count())->toBe(30);
-    expect(DB::table('rol_permisos')->where('rol_id', 1)->count())->toBe(27);
-    expect(DB::table('rol_permisos')->where('rol_id', 2)->count())->toBe(9);
+    expect(DB::table('permisos')->count())->toBe(31);
+    expect(DB::table('rol_permisos')->where('rol_id', 1)->count())->toBe(28);
+    expect(DB::table('rol_permisos')->where('rol_id', 2)->count())->toBe(12);
     expect(DB::table('rol_permisos')->where('rol_id', 3)->count())->toBe(3);
 
     $admin = Usuario::where('email', 'admin@cafesigev.com')->first();

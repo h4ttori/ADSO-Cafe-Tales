@@ -27,6 +27,7 @@ class RolesPermisosSeeder extends Seeder
             ['codigo' => 'PRO_EDITAR',            'modulo' => 'Productos',   'descripcion' => 'Modificar cafés existentes y sus etiquetas'],
             ['codigo' => 'PRO_DESACTIVAR',        'modulo' => 'Productos',   'descripcion' => 'Retirar un café del catálogo'],
             ['codigo' => 'PRO_VER_COSTOS',        'modulo' => 'Productos',   'descripcion' => 'Ver el precio de compra y los márgenes'],
+            ['codigo' => 'PRO_VER_TODAS',         'modulo' => 'Productos',   'descripcion' => 'Ver, editar y desactivar los productos de cualquier Vendedor'],
             ['codigo' => 'FIN_ADMINISTRAR',       'modulo' => 'Fincas',      'descripcion' => 'Administrar fincas y asignarles su caficultor'],
             ['codigo' => 'FIN_VER_TODAS',         'modulo' => 'Fincas',      'descripcion' => 'Ver, editar y desactivar las fincas de cualquier Vendedor'],
             ['codigo' => 'CLI_CREAR',             'modulo' => 'Clientes',    'descripcion' => 'Registrar clientes'],
@@ -55,8 +56,8 @@ class RolesPermisosSeeder extends Seeder
             ->pluck('id');
         $idsAdmin = DB::table('permisos')->whereNotIn('id', $idsExcluidosAdmin)->pluck('id');
 
-        $codigosVendedor = ['PRO_VER_COSTOS', 'CLI_CREAR', 'CLI_EDITAR', 'INV_CONSULTAR', 'FIN_ADMINISTRAR',
-            'VTA_REGISTRAR', 'VTA_CONSULTAR_PROPIAS', 'VTA_REIMPRIMIR', 'MSG_ATENDER'];
+        $codigosVendedor = ['PRO_CREAR', 'PRO_EDITAR', 'PRO_DESACTIVAR', 'PRO_VER_COSTOS', 'CLI_CREAR', 'CLI_EDITAR',
+            'INV_CONSULTAR', 'FIN_ADMINISTRAR', 'VTA_REGISTRAR', 'VTA_CONSULTAR_PROPIAS', 'VTA_REIMPRIMIR', 'MSG_ATENDER'];
         $idsVendedor = DB::table('permisos')->whereIn('codigo', $codigosVendedor)->pluck('id');
 
         $codigosCliente = ['OPI_PUBLICAR', 'INS_SOLICITAR', 'MSG_ESCRIBIR'];

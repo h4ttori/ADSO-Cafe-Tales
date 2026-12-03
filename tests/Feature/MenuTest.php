@@ -98,6 +98,26 @@ test('the menu hides Clientes for a Cliente, who lacks CLI_CREAR, CLI_EDITAR, an
     $this->get('/')->assertDontSee('Clientes');
 });
 
+test('the menu shows Inventario for a Vendedor, who has INV_CONSULTAR', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Vendedor Uno', 'email' => 'vendedor.inventario@cafesigev.com',
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.inventario@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->get('/')->assertSee('Inventario');
+});
+
+test('the menu hides Inventario for a Cliente, who lacks INV_CONSULTAR, INV_ENTRADA, and INV_AJUSTAR', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Cliente Uno', 'email' => 'cliente.inventario@cafesigev.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'cliente.inventario@cafesigev.com', 'password' => 'Cliente2026!']);
+
+    $this->get('/')->assertDontSee('Inventario');
+});
+
 test('the menu shows Mi perfil for a Cliente', function () {
     DB::table('usuarios')->insert([
         'nombre' => 'Cliente Uno', 'email' => 'cliente.perfil@cafesigev.com',

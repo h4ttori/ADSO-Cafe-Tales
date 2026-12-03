@@ -32,6 +32,9 @@
             @if (\App\Support\Autorizacion::tienePermiso('CLI_CREAR') || \App\Support\Autorizacion::tienePermiso('CLI_EDITAR') || \App\Support\Autorizacion::tienePermiso('CLI_DESACTIVAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ route('clientes.index') }}">Clientes</a></li>
             @endif
+            @if (\App\Support\Autorizacion::tienePermiso('INV_CONSULTAR') || \App\Support\Autorizacion::tienePermiso('INV_ENTRADA') || \App\Support\Autorizacion::tienePermiso('INV_AJUSTAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('inventario.index') }}">Inventario</a></li>
+            @endif
             @if (\App\Support\Autorizacion::tienePermiso('USR_ADMINISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/usuarios') }}">Usuarios</a></li>
             @endif

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\CategoriaController;
+use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EtiquetaController;
 use App\Http\Controllers\FincaController;
 use App\Http\Controllers\ProductoController;
@@ -36,6 +37,15 @@ Route::middleware(['auth', 'zona:personal'])->group(function () {
     Route::get('/productos/{producto}/editar', [ProductoController::class, 'edit'])->name('productos.edit');
     Route::put('/productos/{producto}', [ProductoController::class, 'update'])->name('productos.update');
     Route::post('/productos/{producto}/estado', [ProductoController::class, 'toggleEstado'])->name('productos.estado');
+});
+
+Route::middleware(['auth', 'zona:personal'])->group(function () {
+    Route::get('/clientes', [ClienteController::class, 'index'])->name('clientes.index');
+    Route::get('/clientes/crear', [ClienteController::class, 'create'])->name('clientes.create');
+    Route::post('/clientes', [ClienteController::class, 'store'])->name('clientes.store');
+    Route::get('/clientes/{cliente}/editar', [ClienteController::class, 'edit'])->name('clientes.edit');
+    Route::put('/clientes/{cliente}', [ClienteController::class, 'update'])->name('clientes.update');
+    Route::post('/clientes/{cliente}/estado', [ClienteController::class, 'toggleEstado'])->name('clientes.estado');
 });
 
 Route::middleware(['auth', 'zona:administrador'])->group(function () {

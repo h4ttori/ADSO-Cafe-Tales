@@ -12,8 +12,8 @@ test('seeding creates 3 roles, 31 permisos and the admin user with a working pas
     $this->seed();
 
     expect(DB::table('roles')->count())->toBe(3);
-    expect(DB::table('permisos')->count())->toBe(31);
-    expect(DB::table('rol_permisos')->where('rol_id', 1)->count())->toBe(28);
+    expect(DB::table('permisos')->count())->toBe(32);
+    expect(DB::table('rol_permisos')->where('rol_id', 1)->count())->toBe(29);
     expect(DB::table('rol_permisos')->where('rol_id', 2)->count())->toBe(12);
     expect(DB::table('rol_permisos')->where('rol_id', 3)->count())->toBe(3);
 

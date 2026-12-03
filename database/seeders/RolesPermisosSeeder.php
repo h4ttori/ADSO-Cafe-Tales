@@ -33,6 +33,7 @@ class RolesPermisosSeeder extends Seeder
             ['codigo' => 'CLI_CREAR',             'modulo' => 'Clientes',    'descripcion' => 'Registrar clientes'],
             ['codigo' => 'CLI_EDITAR',            'modulo' => 'Clientes',    'descripcion' => 'Modificar datos de clientes'],
             ['codigo' => 'CLI_DESACTIVAR',        'modulo' => 'Clientes',    'descripcion' => 'Desactivar un cliente'],
+            ['codigo' => 'CLI_EDITAR_DOCUMENTO',  'modulo' => 'Clientes',    'descripcion' => 'Modificar el tipo y número de documento de una ficha existente'],
             ['codigo' => 'INV_CONSULTAR',         'modulo' => 'Inventario',  'descripcion' => 'Consultar existencias, lotes y movimientos'],
             ['codigo' => 'INV_ENTRADA',           'modulo' => 'Inventario',  'descripcion' => 'Registrar entrada de mercancía y crear lotes'],
             ['codigo' => 'INV_AJUSTAR',           'modulo' => 'Inventario',  'descripcion' => 'Registrar ajustes, bajas por vencimiento y devoluciones'],

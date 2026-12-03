@@ -6,6 +6,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EtiquetaController;
 use App\Http\Controllers\FincaController;
+use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\LoteController;
 use App\Http\Controllers\PerfilClienteController;
 use App\Http\Controllers\ProductoController;
@@ -56,6 +57,12 @@ Route::middleware(['auth', 'zona:personal'])->group(function () {
     Route::post('/lotes/entrada', [LoteController::class, 'store'])->name('lotes.store');
     Route::post('/lotes/{lote}/estado', [LoteController::class, 'toggleEstado'])->name('lotes.estado');
     Route::get('/lotes/por-vencer', [LoteController::class, 'porVencer'])->name('lotes.por-vencer');
+});
+
+Route::middleware(['auth', 'zona:personal'])->group(function () {
+    Route::get('/inventario', [InventarioController::class, 'index'])->name('inventario.index');
+    Route::get('/inventario/movimientos', [InventarioController::class, 'movimientos'])->name('inventario.movimientos');
+    Route::post('/inventario/movimiento', [InventarioController::class, 'registrarMovimiento'])->name('inventario.movimiento');
 });
 
 Route::middleware(['auth', 'zona:cliente'])->group(function () {

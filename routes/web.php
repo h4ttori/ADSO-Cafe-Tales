@@ -6,6 +6,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EtiquetaController;
 use App\Http\Controllers\FincaController;
+use App\Http\Controllers\LoteController;
 use App\Http\Controllers\PerfilClienteController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\RolPermisoController;
@@ -47,6 +48,14 @@ Route::middleware(['auth', 'zona:personal'])->group(function () {
     Route::get('/clientes/{cliente}/editar', [ClienteController::class, 'edit'])->name('clientes.edit');
     Route::put('/clientes/{cliente}', [ClienteController::class, 'update'])->name('clientes.update');
     Route::post('/clientes/{cliente}/estado', [ClienteController::class, 'toggleEstado'])->name('clientes.estado');
+});
+
+Route::middleware(['auth', 'zona:personal'])->group(function () {
+    Route::get('/lotes', [LoteController::class, 'index'])->name('lotes.index');
+    Route::get('/lotes/entrada', [LoteController::class, 'create'])->name('lotes.create');
+    Route::post('/lotes/entrada', [LoteController::class, 'store'])->name('lotes.store');
+    Route::post('/lotes/{lote}/estado', [LoteController::class, 'toggleEstado'])->name('lotes.estado');
+    Route::get('/lotes/por-vencer', [LoteController::class, 'porVencer'])->name('lotes.por-vencer');
 });
 
 Route::middleware(['auth', 'zona:cliente'])->group(function () {

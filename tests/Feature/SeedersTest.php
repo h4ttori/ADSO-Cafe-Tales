@@ -17,6 +17,8 @@ test('seeding creates 3 roles, 31 permisos and the admin user with a working pas
     expect(DB::table('rol_permisos')->where('rol_id', 2)->count())->toBe(12);
     expect(DB::table('rol_permisos')->where('rol_id', 3)->count())->toBe(3);
 
+    expect(DB::table('tipos_documento')->count())->toBe(5);
+
     $admin = Usuario::where('email', 'admin@cafesigev.com')->first();
     expect($admin)->not->toBeNull();
     expect(Hash::check('CafeSigev2026!', $admin->password_hash))->toBeTrue();

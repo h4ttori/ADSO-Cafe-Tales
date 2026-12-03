@@ -38,6 +38,14 @@ class DatosArranqueSeeder extends Seeder
             'estado' => 'activa',
         ]);
 
+        DB::table('tipos_documento')->insert([
+            ['codigo' => 'CC', 'nombre' => 'Cédula de ciudadanía'],
+            ['codigo' => 'CE', 'nombre' => 'Cédula de extranjería'],
+            ['codigo' => 'NIT', 'nombre' => 'NIT'],
+            ['codigo' => 'PP', 'nombre' => 'Pasaporte'],
+            ['codigo' => 'TI', 'nombre' => 'Tarjeta de identidad'],
+        ]);
+
         DB::table('clientes')->insert([
             'tipo_documento' => 'CC',
             'documento' => '222222222',

@@ -58,7 +58,7 @@ class RolesPermisosSeeder extends Seeder
         $idsAdmin = DB::table('permisos')->whereNotIn('id', $idsExcluidosAdmin)->pluck('id');
 
         $codigosVendedor = ['PRO_CREAR', 'PRO_EDITAR', 'PRO_DESACTIVAR', 'PRO_VER_COSTOS', 'CLI_CREAR', 'CLI_EDITAR',
-            'INV_CONSULTAR', 'FIN_ADMINISTRAR', 'VTA_REGISTRAR', 'VTA_CONSULTAR_PROPIAS', 'VTA_REIMPRIMIR', 'MSG_ATENDER'];
+            'INV_CONSULTAR', 'INV_ENTRADA', 'FIN_ADMINISTRAR', 'VTA_REGISTRAR', 'VTA_CONSULTAR_PROPIAS', 'VTA_REIMPRIMIR', 'MSG_ATENDER'];
         $idsVendedor = DB::table('permisos')->whereIn('codigo', $codigosVendedor)->pluck('id');
 
         $codigosCliente = ['OPI_PUBLICAR', 'INS_SOLICITAR', 'MSG_ESCRIBIR'];

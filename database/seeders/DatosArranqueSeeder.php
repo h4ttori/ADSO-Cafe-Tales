@@ -46,8 +46,10 @@ class DatosArranqueSeeder extends Seeder
             ['codigo' => 'TI', 'nombre' => 'Tarjeta de identidad'],
         ]);
 
+        $tipoDocumentoCcId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+
         DB::table('clientes')->insert([
-            'tipo_documento' => 'CC',
+            'tipo_documento_id' => $tipoDocumentoCcId,
             'documento' => '222222222',
             'nombre' => 'Consumidor final',
             'estado' => 'activo',

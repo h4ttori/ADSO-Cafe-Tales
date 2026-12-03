@@ -37,7 +37,6 @@ function datosProducto(int $categoriaId, array $overrides = []): array
         'precio_venta' => 15000,
         'porcentaje_iva' => 19,
         'unidad_medida' => 'LB',
-        'cantidad_disponible' => 50,
         'cantidad_minima' => 5,
     ], $overrides);
 }
@@ -336,4 +335,31 @@ test('deselecting all etiquetas on update clears the pivot', function () {
     $this->put("/productos/{$creado->id}", datosProducto($this->categoriaId))->assertRedirect('/productos');
 
     expect($creado->etiquetas()->count())->toBe(0);
+});
+
+test('creating a producto ignores any cantidad_disponible sent and defaults to 0', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->post('/productos', datosProducto($this->categoriaId, ['cantidad_disponible' => 999]))
+        ->assertRedirect('/productos');
+
+    $creado = Producto::where('codigo', 'CAF-100')->first();
+    expect($creado->cantidad_disponible)->toBe(0);
+});
+
+test('updating a producto ignores any cantidad_disponible sent and keeps its current value', function () {
+    $vendedor = crearVendedor('vendedor.uno@cafesigev.com');
+    DB::table('productos')->insert(datosProducto($this->categoriaId, [
+        'codigo' => 'CAF-500', 'nombre' => 'Original', 'vendedor_id' => $vendedor->id,
+        'finca_id' => null, 'estado' => 'activo', 'cantidad_disponible' => 50,
+    ]));
+    $producto = Producto::where('codigo', 'CAF-500')->first();
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->put("/productos/{$producto->id}", datosProducto($this->categoriaId, [
+        'codigo' => 'CAF-500', 'cantidad_disponible' => 999,
+    ]))->assertRedirect('/productos');
+
+    expect($producto->refresh()->cantidad_disponible)->toBe(50);
 });

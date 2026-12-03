@@ -101,9 +101,9 @@
         </div>
 
         <div class="mb-3">
-            <label for="cantidad_disponible" class="form-label">Cantidad disponible</label>
-            <input type="number" name="cantidad_disponible" id="cantidad_disponible" class="form-control" min="0" required
-                value="{{ old('cantidad_disponible', $producto->cantidad_disponible ?? 0) }}">
+            <label class="form-label">Cantidad disponible</label>
+            <p class="form-control-plaintext">{{ $producto->cantidad_disponible ?? 0 }}</p>
+            <div class="form-text">Se gestiona desde Inventario.</div>
         </div>
 
         <div class="mb-3">

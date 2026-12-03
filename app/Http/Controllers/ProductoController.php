@@ -164,7 +164,6 @@ class ProductoController extends Controller
             'precio_venta' => ['required', 'numeric', 'min:0'],
             'porcentaje_iva' => ['required', 'numeric', Rule::in(self::PORCENTAJES_IVA)],
             'unidad_medida' => ['required', 'string', Rule::in(self::UNIDADES_MEDIDA)],
-            'cantidad_disponible' => ['required', 'integer', 'min:0'],
             'cantidad_minima' => ['required', 'integer', 'min:0'],
             'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'etiquetas' => ['nullable', 'array'],

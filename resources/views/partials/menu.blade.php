@@ -29,12 +29,16 @@
             @if (\App\Support\Autorizacion::tienePermiso('PRO_CREAR') || \App\Support\Autorizacion::tienePermiso('PRO_EDITAR') || \App\Support\Autorizacion::tienePermiso('PRO_DESACTIVAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ route('productos.index') }}">Productos</a></li>
             @endif
+            @if (\App\Support\Autorizacion::tienePermiso('CLI_CREAR') || \App\Support\Autorizacion::tienePermiso('CLI_EDITAR') || \App\Support\Autorizacion::tienePermiso('CLI_DESACTIVAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('clientes.index') }}">Clientes</a></li>
+            @endif
             @if (\App\Support\Autorizacion::tienePermiso('USR_ADMINISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/usuarios') }}">Usuarios</a></li>
             @endif
             @if (\App\Support\Autorizacion::tienePermiso('ROL_ADMINISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ route('roles.permisos.edit') }}">Permisos</a></li>
             @endif
+            <li class="nav-item"><a class="nav-link" href="{{ route('perfil.show') }}">Mi perfil</a></li>
         </ul>
         <form method="POST" action="{{ route('logout') }}" class="ms-auto">
             @csrf

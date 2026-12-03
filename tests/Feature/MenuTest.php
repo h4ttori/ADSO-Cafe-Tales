@@ -77,3 +77,39 @@ test('the menu hides Productos for a Cliente, who lacks PRO_CREAR, PRO_EDITAR, a
 
     $this->get('/')->assertDontSee('Productos');
 });
+
+test('the menu shows Clientes for a Vendedor, who has CLI_CREAR', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Vendedor Uno', 'email' => 'vendedor.clientes@cafesigev.com',
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.clientes@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->get('/')->assertSee('Clientes');
+});
+
+test('the menu hides Clientes for a Cliente, who lacks CLI_CREAR, CLI_EDITAR, and CLI_DESACTIVAR', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Cliente Uno', 'email' => 'cliente.clientes@cafesigev.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'cliente.clientes@cafesigev.com', 'password' => 'Cliente2026!']);
+
+    $this->get('/')->assertDontSee('Clientes');
+});
+
+test('the menu shows Mi perfil for a Cliente', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Cliente Uno', 'email' => 'cliente.perfil@cafesigev.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'cliente.perfil@cafesigev.com', 'password' => 'Cliente2026!']);
+
+    $this->get('/')->assertSee('Mi perfil');
+});
+
+test('the menu shows Mi perfil for an Administrador', function () {
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $this->get('/')->assertSee('Mi perfil');
+});

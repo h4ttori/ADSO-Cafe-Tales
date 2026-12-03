@@ -6,6 +6,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EtiquetaController;
 use App\Http\Controllers\FincaController;
+use App\Http\Controllers\PerfilClienteController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\RolPermisoController;
 use App\Http\Controllers\TipoEtiquetaController;
@@ -46,6 +47,12 @@ Route::middleware(['auth', 'zona:personal'])->group(function () {
     Route::get('/clientes/{cliente}/editar', [ClienteController::class, 'edit'])->name('clientes.edit');
     Route::put('/clientes/{cliente}', [ClienteController::class, 'update'])->name('clientes.update');
     Route::post('/clientes/{cliente}/estado', [ClienteController::class, 'toggleEstado'])->name('clientes.estado');
+});
+
+Route::middleware(['auth', 'zona:cliente'])->group(function () {
+    Route::get('/mi-perfil', [PerfilClienteController::class, 'show'])->name('perfil.show');
+    Route::post('/mi-perfil', [PerfilClienteController::class, 'store'])->name('perfil.store');
+    Route::put('/mi-perfil', [PerfilClienteController::class, 'update'])->name('perfil.update');
 });
 
 Route::middleware(['auth', 'zona:administrador'])->group(function () {

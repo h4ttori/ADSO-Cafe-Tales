@@ -11,13 +11,16 @@ la identidad de marca completa (paleta, tono, tipografía).
 La cafetería ficticia que el sistema administra en los datos semilla se llama
 **Relatos de Finca**.
 
-Este README cubre únicamente el **esqueleto**: proyecto, base de datos, login
-y roles. No incluye ningún CRUD de negocio — ver
-[`docs/superpowers/specs/2026-11-27-esqueleto-laravel-design.md`](docs/superpowers/specs/2026-11-27-esqueleto-laravel-design.md)
-(diseño) y
-[`docs/superpowers/plans/2026-11-27-esqueleto-laravel.md`](docs/superpowers/plans/2026-11-27-esqueleto-laravel.md)
-(plan de implementación) para el alcance detallado. La documentación de
-negocio original vive en `../DevAI_nw/APP-CafeSIGEV-Laravel/`.
+Este README cubre el **esqueleto** (proyecto, base de datos, login y roles) y
+el **levantamiento del entorno** para desarrollo. Para el mapa completo de la
+documentación del proyecto — dónde vive cada spec y plan, y las políticas
+para usarlos — ver [`CLAUDE.md`](CLAUDE.md).
+
+Módulos de negocio ya construidos sobre el esqueleto: Usuarios/Roles,
+Taxonomía (Categorías/Etiquetas), Fincas, Productos y Clientes — cada uno con
+su spec en `docs/superpowers/specs/` y su plan en `docs/superpowers/plans/`.
+La documentación funcional original (pre-migración, Java/JSP) vive en
+`../DevAI_nw/APP-CafeSIGEV-Laravel/`.
 
 ## Levantar el proyecto
 
@@ -77,8 +80,8 @@ puerto (por ejemplo 3307) para uso de desarrollo. Revisa en qué puerto
 escucha el MySQL que sí puedes administrar y ajusta `DB_PORT` en tu `.env`
 en consecuencia.
 
-## Qué NO incluye este esqueleto
+## Qué NO está construido todavía
 
-Ningún CRUD de negocio (cafés, ventas, inventario, fincas, etc.). Ver el
-diseño y el plan enlazados arriba para el detalle de lo que sí construye cada
-tarea.
+Facturación (emisor/resoluciones DIAN), Inventario (lotes/movimientos),
+Ventas, Reportes, Opiniones, Insignias y Mensajería. Ver `CLAUDE.md` y
+`docs/superpowers/specs/` para el estado de cada módulo.

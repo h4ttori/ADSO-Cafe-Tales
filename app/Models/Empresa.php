@@ -9,7 +9,7 @@ class Empresa extends Model
     protected $table = 'empresa';
     public $timestamps = false;
     protected $fillable = [
-        'nombre', 'nit', 'direccion', 'telefono', 'correo',
+        'fila_unica', 'nombre', 'nit', 'direccion', 'telefono', 'correo',
         'ciudad', 'departamento',
     ];
 

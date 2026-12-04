@@ -1,1 +1,5 @@
+/* Entry point separado a propósito: duplica el bundle de Bootstrap que
+   ya trae app.css, en vez de reusarlo, para que la factura impresa no
+   dependa de (ni se vea afectada por) marca.css. Ver bitácora
+   2026-12-04, sección 6. */
 @import "bootstrap/dist/css/bootstrap.min.css";

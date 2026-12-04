@@ -11,16 +11,16 @@ class CatalogoController extends Controller
 {
     public function index(): View
     {
+        $promedios = DB::table('opiniones')
+            ->where('estado', 'activo')
+            ->groupBy('producto_id')
+            ->selectRaw('producto_id, AVG(calificacion) as promedio')
+            ->pluck('promedio', 'producto_id');
+
         $productos = Producto::where('estado', 'activo')
             ->orderBy('nombre')
             ->get()
-            ->map(function (Producto $producto) {
-                $producto->promedio = DB::table('opiniones')
-                    ->where('producto_id', $producto->id)
-                    ->where('estado', 'activo')
-                    ->avg('calificacion');
-                return $producto;
-            });
+            ->each(fn (Producto $producto) => $producto->promedio = $promedios->get($producto->id));
 
         return view('catalogo.index', compact('productos'));
     }
@@ -42,6 +42,11 @@ class CatalogoController extends Controller
             ->where('estado', 'activo')
             ->avg('calificacion');
 
+        // Sin filtro de estado a propósito: si el usuario ya tiene una fila
+        // (activa o desactivada por moderación), debe ver "Editar mi opinión"
+        // en vez de "Opinar" — updateOrCreate() reactiva la misma fila al
+        // guardar, así que filtrar aquí por 'activo' solo escondería que ya
+        // existe una opinión suya, sin cambiar qué fila se actualiza.
         $miOpinion = DB::table('opiniones')
             ->where('producto_id', $producto->id)
             ->where('usuario_id', Auth::id())

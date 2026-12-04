@@ -14,7 +14,7 @@ class OpinionController extends Controller
     {
         $this->requierePermiso('OPI_PUBLICAR');
         abort_if($producto->estado !== 'activo', 404);
-        abort(501);
+        abort(501); // cuerpo real (vista con el formulario) en la Tarea 3
     }
 
     public function guardar(Request $request, Producto $producto): RedirectResponse { abort(501); }

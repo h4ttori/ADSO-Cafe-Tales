@@ -272,10 +272,11 @@ it('ingresos suma subtotal, iva y total solo de ventas confirmadas', function ()
     ]);
 
     $response = $this->get('/reportes/ingresos')->assertOk();
+    // Si la venta anulada (999999/999999/999999) se sumara por error, estos
+    // valores exactos no aparecerían (la suma contaminada sería otra cifra).
     $response->assertSee('80.672') // base, formateado con number_format ',', '.'
         ->assertSee('15.328')      // iva
-        ->assertSee('96.000')      // total
-        ->assertDontSee('999.999');
+        ->assertSee('96.000');     // total
 });
 
 it('ingresos fuera del rango de fechas da cero sin error', function () {

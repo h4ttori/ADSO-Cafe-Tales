@@ -74,5 +74,6 @@ class ReporteController extends Controller
 
         return view('reportes.ingresos', compact('resumen', 'desde', 'hasta'));
     }
+
     public function ventasVsEntradas(Request $request): View { abort(501); }
 }

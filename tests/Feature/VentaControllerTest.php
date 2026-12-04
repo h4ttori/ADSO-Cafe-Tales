@@ -441,3 +441,34 @@ it('vendedor sin VTA_ANULAR no puede anular', function () {
     $this->post("/ventas/{$ventaId}/anular", ['motivo_anulacion' => 'test'])
         ->assertForbidden();
 });
+
+it('no se puede anular una venta ya anulada', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaVendedor();
+
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'C',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '99999',
+        'estado'            => 'activo',
+    ]);
+
+    $ventaId = DB::table('ventas')->insertGetId([
+        'cliente_id'       => $clienteId,
+        'usuario_id'       => $adminId,
+        'resolucion_id'    => $resoId,
+        'prefijo'          => 'FT',
+        'consecutivo'      => 1,
+        'fecha'            => now(),
+        'subtotal'         => 1,
+        'total_iva'        => 0,
+        'total'            => 1,
+        'medio_pago'       => 'efectivo',
+        'estado'           => 'anulada',
+        'motivo_anulacion' => 'Ya estaba anulada',
+    ]);
+
+    $this->post("/ventas/{$ventaId}/anular", ['motivo_anulacion' => 'intento'])
+        ->assertStatus(422);
+});

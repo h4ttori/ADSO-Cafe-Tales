@@ -261,10 +261,34 @@ class VentaController extends Controller
             'motivo_anulacion' => ['required', 'string', 'max:255'],
         ]);
 
-        $venta->update([
-            'estado'           => 'anulada',
-            'motivo_anulacion' => $datos['motivo_anulacion'],
-        ]);
+        DB::transaction(function () use ($venta, $datos) {
+            $detalles = DB::table('detalle_ventas')->where('venta_id', $venta->id)->get();
+
+            foreach ($detalles as $detalle) {
+                DB::table('lotes')
+                    ->where('id', $detalle->lote_id)
+                    ->increment('cantidad_disponible', $detalle->cantidad);
+
+                DB::table('productos')
+                    ->where('id', $detalle->producto_id)
+                    ->increment('cantidad_disponible', $detalle->cantidad);
+
+                DB::table('movimientos_inventario')->insert([
+                    'producto_id' => $detalle->producto_id,
+                    'lote_id'     => $detalle->lote_id,
+                    'tipo'        => 'entrada',
+                    'cantidad'    => $detalle->cantidad,
+                    'fecha'       => now(),
+                    'motivo'      => 'Anulación ' . $venta->numero_factura,
+                    'usuario_id'  => Auth::id(),
+                ]);
+            }
+
+            $venta->update([
+                'estado'           => 'anulada',
+                'motivo_anulacion' => $datos['motivo_anulacion'],
+            ]);
+        });
 
         return redirect()->route('ventas.factura', $venta)
             ->with('exito', 'Venta anulada.');

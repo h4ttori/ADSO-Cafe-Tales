@@ -71,7 +71,7 @@ de VTA ni de INV.
 ### 1. Productos más vendidos — `GET /reportes/mas-vendidos`
 
 - **Filtros (opcionales):** `desde`, `hasta` (fecha), `limite` (entero, default 10).
-- **Query:** `detalle_ventas` JOIN `ventas` (`estado = 'activa'`) JOIN `productos`,
+- **Query:** `detalle_ventas` JOIN `ventas` (`estado = 'confirmada'`) JOIN `productos`,
   `GROUP BY producto`, `SUM(detalle_ventas.cantidad)` como unidades,
   `SUM(detalle_ventas.subtotal)` como monto, `ORDER BY unidades DESC LIMIT :limite`.
 - **Columnas:** Producto, Unidades, Monto.
@@ -79,14 +79,14 @@ de VTA ni de INV.
 ### 2. Ventas por vendedor — `GET /reportes/ventas-por-vendedor`
 
 - **Filtros:** `desde`, `hasta`.
-- **Query:** `ventas` (`estado = 'activa'`) JOIN `usuarios`, `GROUP BY usuario`,
+- **Query:** `ventas` (`estado = 'confirmada'`) JOIN `usuarios`, `GROUP BY usuario`,
   `COUNT(*)` número de ventas, `SUM(total)` monto.
 - **Columnas:** Vendedor, N° ventas, Total vendido.
 
 ### 3. Total de ingresos por periodo — `GET /reportes/ingresos`
 
 - **Filtros:** `desde`, `hasta`.
-- **Query:** una sola fila-resumen (no tabla) sobre `ventas` `estado = 'activa'`
+- **Query:** una sola fila-resumen (no tabla) sobre `ventas` `estado = 'confirmada'`
   en el rango: `SUM(subtotal)`, `SUM(total_iva)`, `SUM(total)`.
 - **Vista:** 3 tarjetas (Base, IVA, Total), sin tabla.
 
@@ -102,7 +102,7 @@ de VTA ni de INV.
 ### 5. Ventas vs. entradas por producto — `GET /reportes/ventas-vs-entradas`
 
 - **Filtros:** `desde`, `hasta`.
-- **Vendido:** `SUM(detalle_ventas.cantidad)` vía `ventas` `estado = 'activa'`,
+- **Vendido:** `SUM(detalle_ventas.cantidad)` vía `ventas` `estado = 'confirmada'`,
   agrupado por `producto_id`, en el rango.
 - **Recibido:** `SUM(movimientos_inventario.cantidad)` donde
   `tipo = 'entrada' AND motivo IS NULL`, agrupado por `producto_id`, en el

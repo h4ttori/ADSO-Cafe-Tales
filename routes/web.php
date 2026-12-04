@@ -11,6 +11,7 @@ use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\LoteController;
 use App\Http\Controllers\PerfilClienteController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RolPermisoController;
 use App\Http\Controllers\TipoEtiquetaController;
 use App\Http\Controllers\UsuarioController;
@@ -93,6 +94,15 @@ Route::middleware(['auth', 'zona:personal'])->group(function () {
 // /mis-compras (zona:cliente)
 Route::middleware(['auth', 'zona:cliente'])->group(function () {
     Route::get('mis-compras', [VentaController::class, 'misCompras'])->name('mis-compras.index');
+});
+
+// RPT — Reportes (zona:personal)
+Route::middleware(['auth', 'zona:personal'])->prefix('reportes')->name('reportes.')->group(function () {
+    Route::get('/', [ReporteController::class, 'index'])->name('index');
+    Route::get('mas-vendidos', [ReporteController::class, 'masVendidos'])->name('mas-vendidos');
+    Route::get('ventas-por-vendedor', [ReporteController::class, 'ventasPorVendedor'])->name('ventas-por-vendedor');
+    Route::get('ingresos', [ReporteController::class, 'ingresos'])->name('ingresos');
+    Route::get('ventas-vs-entradas', [ReporteController::class, 'ventasVsEntradas'])->name('ventas-vs-entradas');
 });
 
 Route::middleware(['auth', 'zona:cliente'])->group(function () {

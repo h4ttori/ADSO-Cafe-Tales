@@ -105,6 +105,18 @@ it('no se puede crear resolución con rango_hasta menor que rango_desde', functi
     ])->assertSessionHasErrors('rango_hasta');
 });
 
+it('no se puede crear resolución con prefijo duplicado para el mismo vendedor', function () {
+    // El seeder ya insertó una resolución con prefijo='FE' para admin
+    $this->post('/facturacion/resoluciones', [
+        'numero'      => 'RES-DUP',
+        'prefijo'     => 'FE',
+        'rango_desde' => 2000,
+        'rango_hasta' => 3000,
+        'fecha_desde' => '2027-01-01',
+        'fecha_hasta' => '2027-12-31',
+    ])->assertSessionHasErrors('prefijo');
+});
+
 it('admin puede activar/desactivar resolución', function () {
     $id = DB::table('resoluciones_facturacion')->insertGetId([
         'numero' => 'RES-TGL', 'vendedor_id' => DB::table('usuarios')

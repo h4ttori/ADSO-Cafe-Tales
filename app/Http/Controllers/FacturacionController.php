@@ -7,6 +7,7 @@ use App\Models\Resolucion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class FacturacionController extends Controller
@@ -58,7 +59,12 @@ class FacturacionController extends Controller
 
         $datos = $request->validate([
             'numero'      => ['required', 'string', 'max:50', 'unique:resoluciones_facturacion,numero'],
-            'prefijo'     => ['required', 'string', 'max:10'],
+            'prefijo'     => [
+                'required',
+                'string',
+                'max:10',
+                Rule::unique('resoluciones_facturacion', 'prefijo')->where('vendedor_id', Auth::id()),
+            ],
             'rango_desde' => ['required', 'integer', 'min:1'],
             'rango_hasta' => ['required', 'integer', 'min:1', 'gte:rango_desde'],
             'fecha_desde' => ['required', 'date'],

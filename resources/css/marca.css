@@ -1,0 +1,42 @@
+/* resources/css/marca.css */
+
+/* Bootstrap 5.3 lee estas variables globales solo en utilidades
+   (bg-primary, text-primary, el selector `a`). Componentes como
+   .btn-primary y .table-light traen su color horneado dentro de la
+   propia clase compilada — por eso además de los overrides de :root
+   hay bloques específicos para esas clases más abajo. */
+:root {
+  --bs-primary: #8B4F3A;
+  --bs-primary-rgb: 139, 79, 58;
+  --bs-link-color-rgb: 139, 79, 58;
+  --bs-link-hover-color-rgb: 109, 61, 44;
+  --bs-body-bg: #F2E8DC;
+  --bs-body-color: #2B211C;
+  --bs-light: #F2E8DC;
+  --bs-light-rgb: 242, 232, 220;
+}
+
+/* .card hereda --bs-card-bg de --bs-body-bg por defecto — sin este
+   override las tarjetas se volverían crema junto con el fondo general. */
+.card {
+  --bs-card-bg: #fff;
+}
+
+.btn-primary {
+  --bs-btn-bg: #8B4F3A;
+  --bs-btn-border-color: #8B4F3A;
+  --bs-btn-hover-bg: #6d3c2c;
+  --bs-btn-hover-border-color: #6d3c2c;
+  --bs-btn-active-bg: #5c3225;
+  --bs-btn-active-border-color: #5c3225;
+}
+
+.table-light {
+  --bs-table-bg: #F2E8DC;
+  --bs-table-striped-bg: #ECE0D1;
+  --bs-table-border-color: #E6D4BF;
+}
+
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+  font-family: 'Lora', Georgia, serif;
+}

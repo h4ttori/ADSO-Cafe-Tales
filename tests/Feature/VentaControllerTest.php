@@ -266,6 +266,42 @@ it('vendedor puede ver la factura de una venta propia', function () {
         ->assertSee('FT-00001');
 });
 
+it('la factura usa su propia hoja de estilos, aislada de marca.css', function () {
+    $manifestPath = public_path('build/manifest.json');
+    abort_unless(file_exists($manifestPath), 500, 'Falta public/build/manifest.json — correr "npm run build" antes de los tests.');
+    $manifest = json_decode(file_get_contents($manifestPath), true);
+
+    $resoId = crearResolucionParaVendedor();
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'C',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '66666',
+        'estado'            => 'activo',
+    ]);
+
+    $ventaId = DB::table('ventas')->insertGetId([
+        'cliente_id'    => $clienteId,
+        'usuario_id'    => $adminId,
+        'resolucion_id' => $resoId,
+        'prefijo'       => 'FT',
+        'consecutivo'   => 1,
+        'fecha'         => now(),
+        'subtotal'      => 1,
+        'total_iva'     => 0,
+        'total'         => 1,
+        'medio_pago'    => 'efectivo',
+        'estado'        => 'confirmada',
+    ]);
+
+    $response = $this->get("/ventas/{$ventaId}/factura")->assertOk();
+
+    $response->assertSee($manifest['resources/css/factura.css']['file'], false);
+    $response->assertDontSee($manifest['resources/css/app.css']['file'], false);
+});
+
 it('vendedor sin VTA_CONSULTAR_TODAS no puede ver factura ajena', function () {
     $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
     $resoId = crearResolucionParaVendedor();

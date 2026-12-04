@@ -39,7 +39,12 @@ declara como excepción al contrato de acceso por DAO ("nunca escribe, nunca
 pasa por el DAO de otro módulo fila por fila"). Solo lectura, en todos los
 casos.
 
-Todas las rutas van bajo `zona:personal` + `permiso:RPT_VER`. Como
+Todas las rutas van bajo `zona:personal`, con `$this->requierePermiso('RPT_VER')`
+al inicio de cada método del controlador — no existe un middleware
+`permiso:` registrado en este proyecto (`bootstrap/app.php` solo registra el
+alias `zona`); el guardado de permisos siempre vive en el controlador, igual
+que en `FacturacionController`, `VentaController` e `InventarioController`.
+Como
 `RPT_VER` hoy solo lo tiene el rol Administrador, los reportes tienen
 visión global (no hay que filtrar por `vendedor_id`/propietario como en otros
 módulos).
@@ -120,7 +125,7 @@ si el rango viene invertido, simplemente no hay filas, sin error.
 ## Rutas
 
 ```php
-Route::middleware(['auth', 'zona:personal', 'permiso:RPT_VER'])
+Route::middleware(['auth', 'zona:personal'])
     ->prefix('reportes')->name('reportes.')->group(function () {
         Route::get('/', [ReporteController::class, 'index'])->name('index');
         Route::get('mas-vendidos', [ReporteController::class, 'masVendidos'])->name('mas-vendidos');
@@ -145,9 +150,11 @@ Partial compartido: `partials/filtro-fechas.blade.php` (campos `desde`/`hasta`,
 `type="date"`, ambos opcionales), usado por los 4 reportes con rango de
 fechas. `proximos-vencer` usa su propio campo `dias` en vez de este partial.
 
-**Menú principal** (`resources/views/partials/menu.blade.php`): un único link
-"Reportes" condicionado a `RPT_VER`, apuntando a `reportes.index`. No se
-listan los 5 sub-reportes en el nav, solo dentro de la página de menú.
+**Menú principal:** el link "Reportes" condicionado a `RPT_VER` ya existe en
+`resources/views/partials/menu.blade.php:17-19`, apuntando a `url('/reportes')`
+— coincide con la ruta `GET /` de este módulo (prefijo `reportes` +
+`name('index')`). No requiere cambios; no se listan los 5 sub-reportes en el
+nav, solo dentro de la página de menú.
 
 ## Testing
 

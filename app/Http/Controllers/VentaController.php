@@ -293,5 +293,19 @@ class VentaController extends Controller
         return redirect()->route('ventas.factura', $venta)
             ->with('exito', 'Venta anulada.');
     }
-    public function misCompras(): View { abort(501); }
+    public function misCompras(): View
+    {
+        $clienteId = DB::table('clientes')
+            ->where('email', Auth::user()->email)
+            ->value('id');
+
+        $ventas = $clienteId
+            ? Venta::with(['detalles.producto'])
+                ->where('cliente_id', $clienteId)
+                ->orderByDesc('fecha')
+                ->paginate(15)
+            : collect();
+
+        return view('ventas.mis-compras', compact('ventas'));
+    }
 }

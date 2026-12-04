@@ -472,3 +472,25 @@ it('no se puede anular una venta ya anulada', function () {
     $this->post("/ventas/{$ventaId}/anular", ['motivo_anulacion' => 'intento'])
         ->assertStatus(422);
 });
+
+// ── misCompras() ──────────────────────────────────────────
+it('cliente autenticado puede ver sus compras', function () {
+    $this->post('/logout');
+
+    DB::table('usuarios')->insert([
+        'nombre'        => 'Cliente Compras',
+        'email'         => 'cliente.compras@test.com',
+        'password_hash' => bcrypt('Cliente2026!'),
+        'rol_id'        => 3,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'cliente.compras@test.com', 'password' => 'Cliente2026!']);
+
+    $this->get('/mis-compras')->assertOk()->assertSee('Mis compras');
+});
+
+it('administrador también puede acceder a /mis-compras (zona:cliente lo permite)', function () {
+    // admin is logged in from beforeEach (zona:personal, but zona:cliente allows Administrador)
+    $this->get('/mis-compras')->assertOk()->assertSee('Mis compras');
+});

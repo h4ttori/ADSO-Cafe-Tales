@@ -5,7 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('titulo', 'Factura')</title>
-    @vite(['resources/css/app.css'])
+    {{-- Hoja propia, sin marca.css: la factura impresa debe quedar igual
+         que antes de aplicar la identidad de marca (ver bitácora
+         2026-12-04, sección 6 — marca.css se filtraba vía app.css). --}}
+    @vite(['resources/css/factura.css'])
     <style>
         @media print {
             .no-print { display: none !important; }

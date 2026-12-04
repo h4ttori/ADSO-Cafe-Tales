@@ -487,7 +487,36 @@ it('cliente autenticado puede ver sus compras', function () {
     ]);
     $this->post('/login', ['email' => 'cliente.compras@test.com', 'password' => 'Cliente2026!']);
 
-    $this->get('/mis-compras')->assertOk()->assertSee('Mis compras');
+    // Create matching clientes row
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'Cliente Compras',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '11112',
+        'email'             => 'cliente.compras@test.com',
+        'estado'            => 'activo',
+    ]);
+
+    // Create a venta for this client using admin's FT resolution
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaVendedor();
+    DB::table('ventas')->insert([
+        'cliente_id'       => $clienteId,
+        'usuario_id'       => $adminId,
+        'resolucion_id'    => $resoId,
+        'prefijo'          => 'FT',
+        'consecutivo'      => 1,
+        'fecha'            => now(),
+        'subtotal'         => 1,
+        'total_iva'        => 0,
+        'total'            => 1,
+        'medio_pago'       => 'efectivo',
+        'estado'           => 'confirmada',
+        'motivo_anulacion' => null,
+    ]);
+
+    $response = $this->get('/mis-compras')->assertOk()->assertSee('Mis compras');
+    $response->assertSee('FT-00001');  // venta number visible in the card
 });
 
 it('administrador también puede acceder a /mis-compras (zona:cliente lo permite)', function () {

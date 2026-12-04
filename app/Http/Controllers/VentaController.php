@@ -299,12 +299,10 @@ class VentaController extends Controller
             ->where('email', Auth::user()->email)
             ->value('id');
 
-        $ventas = $clienteId
-            ? Venta::with(['detalles.producto'])
-                ->where('cliente_id', $clienteId)
-                ->orderByDesc('fecha')
-                ->paginate(15)
-            : collect();
+        $ventas = Venta::with(['detalles.producto'])
+            ->where('cliente_id', $clienteId ?? 0)
+            ->orderByDesc('fecha')
+            ->paginate(15);
 
         return view('ventas.mis-compras', compact('ventas'));
     }

@@ -17,7 +17,6 @@
 ### Nuevos
 | Archivo | Responsabilidad |
 |---|---|
-| `database/migrations/2026_12_04_000002_create_opiniones_table.php` | Tabla `opiniones` con el único compuesto `(producto_id, usuario_id)` |
 | `app/Models/Opinion.php` | Modelo con relaciones `producto()`/`usuario()` |
 | `app/Http/Controllers/CatalogoController.php` | `index` (listado público) + `show` (ficha con promedio y opiniones) |
 | `app/Http/Controllers/OpinionController.php` | `formulario`/`guardar`/`mias`/`desactivar`/`moderacion` |
@@ -38,6 +37,7 @@
 ### Sin cambios (decisión explícita de la spec)
 - `database/seeders/RolesPermisosSeeder.php` — `OPI_PUBLICAR`/`OPI_MODERAR` ya existen y ya están asignados correctamente.
 - `app/Http/Controllers/ProductoController.php` y sus vistas — siguen siendo la administración `zona:personal` del catálogo, sin relación con las vistas públicas nuevas.
+- `database/migrations/2026_11_27_000018_create_opiniones_table.php` — la tabla `opiniones` ya existía desde el esqueleto inicial (commit `7647de0`, "schema complete"); no se crea ninguna migración nueva, ver Tarea 1.
 
 ---
 
@@ -52,51 +52,28 @@
 
 ---
 
-## Tarea 1: Migración y modelo `Opinion`
+## Tarea 1: Modelo `Opinion`
+
+**Corrección post-aprobación (encontrada al ejecutar esta tarea):** la tabla
+`opiniones` **ya existe** — se creó en
+`database/migrations/2026_11_27_000018_create_opiniones_table.php` (commit
+`7647de0`, "schema complete (20 tables)"), con las mismas columnas, FKs e
+índice único que esta spec describe. Única diferencia: el nombre del CHECK
+de calificación es `ck_opiniones_califica` en vez de
+`ck_opiniones_calificacion` (cosmético, sin impacto funcional). **No se crea
+ninguna migración nueva en esta tarea** — solo el modelo Eloquent.
 
 **Files:**
-- Create: `database/migrations/2026_12_04_000002_create_opiniones_table.php`
 - Create: `app/Models/Opinion.php`
-- Test: `tests/Feature/CatalogoControllerTest.php` (esqueleto, solo para verificar que la tabla migra)
 
-- [ ] **Paso 1: Crear la migración**
+- [ ] **Paso 1: Confirmar que la tabla ya existe y coincide**
 
-```php
-<?php
-// database/migrations/2026_12_04_000002_create_opiniones_table.php
-
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-
-return new class extends Migration
-{
-    public function up(): void
-    {
-        DB::unprepared(<<<SQL
-            CREATE TABLE opiniones (
-                id            INT AUTO_INCREMENT PRIMARY KEY,
-                producto_id   INT           NOT NULL,
-                usuario_id    INT           NOT NULL,
-                calificacion  SMALLINT      NOT NULL,
-                comentario    VARCHAR(1000) NOT NULL,
-                fecha         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                estado        VARCHAR(20)   NOT NULL DEFAULT 'activo',
-                UNIQUE KEY uq_opiniones_producto_usuario (producto_id, usuario_id),
-                CONSTRAINT fk_opiniones_producto FOREIGN KEY (producto_id) REFERENCES productos (id) ON DELETE RESTRICT,
-                CONSTRAINT fk_opiniones_usuario  FOREIGN KEY (usuario_id)  REFERENCES usuarios (id)  ON DELETE RESTRICT,
-                CONSTRAINT ck_opiniones_calificacion CHECK (calificacion BETWEEN 1 AND 5),
-                CONSTRAINT ck_opiniones_estado CHECK (estado IN ('activo', 'inactivo'))
-            ) ENGINE=InnoDB;
-        SQL);
-    }
-
-    public function down(): void
-    {
-        Schema::dropIfExists('opiniones');
-    }
-};
+```bash
+php artisan migrate:status | grep opiniones
 ```
+Esperado: `2026_11_27_000018_create_opiniones_table ... Ran`. Si por algún
+motivo no aparece como `Ran` en este entorno, correr `php artisan migrate`
+antes de continuar (no crear una migración nueva — usar la ya existente).
 
 - [ ] **Paso 2: Crear el modelo `Opinion`**
 
@@ -129,18 +106,11 @@ class Opinion extends Model
 }
 ```
 
-- [ ] **Paso 3: Ejecutar migraciones para verificar que corre sin errores**
+- [ ] **Paso 3: Commit**
 
 ```bash
-php artisan migrate
-```
-Esperado: la migración `2026_12_04_000002_create_opiniones_table` aparece como `Ran` sin errores (CHECK/FK/UNIQUE válidos).
-
-- [ ] **Paso 4: Commit**
-
-```bash
-git add database/migrations/2026_12_04_000002_create_opiniones_table.php app/Models/Opinion.php
-git commit -m "feat(opi): add opiniones table and Opinion model"
+git add app/Models/Opinion.php
+git commit -m "feat(opi): add Opinion model (tabla opiniones ya existía desde el esqueleto)"
 ```
 
 ---

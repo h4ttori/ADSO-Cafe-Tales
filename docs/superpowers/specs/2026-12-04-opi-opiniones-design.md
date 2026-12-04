@@ -162,3 +162,21 @@ muestra "Sin calificaciones aún", nunca `NULL`/0 roto.
 - Opinión de usuario con `insignia_barista=true` muestra "Barista
   verificado" en la ficha; sin la insignia, no.
 - `GET /catalogo/{producto}/opinar` sobre un producto `inactivo` → 404.
+
+---
+
+## Corrección post-aprobación (2026-12-04)
+
+> Este documento ya fue aprobado; esta sección se **agrega**, no reemplaza
+> nada del cuerpo original.
+
+Al ejecutar la Tarea 1 del plan se encontró que la tabla `opiniones`
+descrita arriba (sección "Migración `opiniones`") **ya existía** desde el
+esqueleto inicial del proyecto:
+`database/migrations/2026_11_27_000018_create_opiniones_table.php` (commit
+`7647de0`, "schema complete — 20 tables"). El esquema coincide columna por
+columna, FK por FK, con el mismo índice único `(producto_id, usuario_id)`
+descrito aquí — solo difiere el nombre del CHECK de calificación
+(`ck_opiniones_califica` en la migración real vs. `ck_opiniones_calificacion`
+en este documento), sin impacto funcional. No se crea ninguna migración
+nueva; el plan de implementación se ajustó para reflejarlo.

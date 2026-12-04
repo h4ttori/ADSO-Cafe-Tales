@@ -58,6 +58,21 @@ class ReporteController extends Controller
         return view('reportes.ventas-por-vendedor', compact('filas', 'desde', 'hasta'));
     }
 
-    public function ingresos(Request $request): View { abort(501); }
+    public function ingresos(Request $request): View
+    {
+        $this->requierePermiso('RPT_VER');
+
+        $desde = $request->query('desde');
+        $hasta = $request->query('hasta');
+
+        $resumen = DB::table('ventas')
+            ->where('estado', 'confirmada')
+            ->when($desde, fn ($q) => $q->whereDate('fecha', '>=', $desde))
+            ->when($hasta, fn ($q) => $q->whereDate('fecha', '<=', $hasta))
+            ->selectRaw('COALESCE(SUM(subtotal), 0) as base, COALESCE(SUM(total_iva), 0) as iva, COALESCE(SUM(total), 0) as total')
+            ->first();
+
+        return view('reportes.ingresos', compact('resumen', 'desde', 'hasta'));
+    }
     public function ventasVsEntradas(Request $request): View { abort(501); }
 }

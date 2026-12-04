@@ -247,3 +247,49 @@ it('ventas por vendedor agrupa por usuario y excluye anuladas', function () {
     $response->assertDontSee('999999');
     $response->assertDontSee('1.079.999'); // 80.000 + 999.999 — si la anulada se sumara por error
 });
+
+// ── Ingresos por periodo ─────────────────────────────────
+it('vendedor sin RPT_VER recibe 403 en ingresos', function () {
+    loginComoVendedorSinRpt('vendedor.rpt.ingresos@test.com');
+    $this->get('/reportes/ingresos')->assertForbidden();
+});
+
+it('ingresos suma subtotal, iva y total solo de ventas confirmadas', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaReporte($adminId, 'FI');
+    $clienteId = crearClienteParaReporte();
+
+    crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $adminId, 'resolucion_id' => $resoId,
+        'prefijo' => 'FI', 'consecutivo' => 1,
+        'subtotal' => 80672, 'total_iva' => 15328, 'total' => 96000,
+    ]);
+    crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $adminId, 'resolucion_id' => $resoId,
+        'prefijo' => 'FI', 'consecutivo' => 2,
+        'subtotal' => 999999, 'total_iva' => 999999, 'total' => 999999,
+        'estado' => 'anulada', 'motivo_anulacion' => 'test',
+    ]);
+
+    $response = $this->get('/reportes/ingresos')->assertOk();
+    $response->assertSee('80.672') // base, formateado con number_format ',', '.'
+        ->assertSee('15.328')      // iva
+        ->assertSee('96.000')      // total
+        ->assertDontSee('999.999');
+});
+
+it('ingresos fuera del rango de fechas da cero sin error', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaReporte($adminId, 'FIZ');
+    $clienteId = crearClienteParaReporte();
+
+    crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $adminId, 'resolucion_id' => $resoId,
+        'prefijo' => 'FIZ', 'consecutivo' => 1,
+        'subtotal' => 100, 'total_iva' => 19, 'total' => 119,
+    ]);
+
+    $this->get('/reportes/ingresos?desde=2000-01-01&hasta=2000-01-31')
+        ->assertOk()
+        ->assertSee('$0');
+});

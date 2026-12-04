@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistroController;
+use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EtiquetaController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\FincaController;
 use App\Http\Controllers\FacturacionController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\LoteController;
+use App\Http\Controllers\OpinionController;
 use App\Http\Controllers\PerfilClienteController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\ReporteController;
@@ -103,6 +105,18 @@ Route::middleware(['auth', 'zona:personal'])->prefix('reportes')->name('reportes
     Route::get('ventas-por-vendedor', [ReporteController::class, 'ventasPorVendedor'])->name('ventas-por-vendedor');
     Route::get('ingresos', [ReporteController::class, 'ingresos'])->name('ingresos');
     Route::get('ventas-vs-entradas', [ReporteController::class, 'ventasVsEntradas'])->name('ventas-vs-entradas');
+});
+
+// OPI — Catálogo público y Opiniones (zona:cliente)
+Route::middleware(['auth', 'zona:cliente'])->group(function () {
+    Route::get('catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
+    Route::get('catalogo/{producto}', [CatalogoController::class, 'show'])->name('catalogo.show');
+
+    Route::get('catalogo/{producto}/opinar', [OpinionController::class, 'formulario'])->name('opiniones.formulario');
+    Route::post('catalogo/{producto}/opinar', [OpinionController::class, 'guardar'])->name('opiniones.guardar');
+    Route::get('mis-opiniones', [OpinionController::class, 'mias'])->name('opiniones.mias');
+    Route::post('opiniones/{opinion}/desactivar', [OpinionController::class, 'desactivar'])->name('opiniones.desactivar');
+    Route::get('opiniones/moderacion', [OpinionController::class, 'moderacion'])->name('opiniones.moderacion');
 });
 
 Route::middleware(['auth', 'zona:cliente'])->group(function () {

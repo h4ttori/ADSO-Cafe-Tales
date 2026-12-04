@@ -13,7 +13,7 @@
     </form>
 
     @if($filas->isEmpty())
-        <p class="text-muted">No hay productos activos para comparar.</p>
+        <p class="text-muted">No hay ventas ni entradas registradas en el rango seleccionado.</p>
     @else
         <table class="table table-sm table-bordered">
             <thead class="table-light">

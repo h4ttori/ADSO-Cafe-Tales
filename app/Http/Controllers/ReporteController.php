@@ -107,6 +107,9 @@ class ReporteController extends Controller
             $v = (int) ($vendido[$id] ?? 0);
             $r = (int) ($recibido[$id] ?? 0);
             return (object) [
+                // '—' es defensivo: fk_detalle_producto / fk_movimientos_producto son
+                // ON DELETE RESTRICT y productos no tiene soft-delete, así que un
+                // producto_id referenciado aquí siempre debería resolver un nombre.
                 'etiqueta'   => $nombres[$id] ?? '—',
                 'vendido'    => $v,
                 'recibido'   => $r,

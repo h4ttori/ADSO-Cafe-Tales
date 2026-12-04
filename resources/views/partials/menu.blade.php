@@ -35,6 +35,12 @@
             @if (\App\Support\Autorizacion::tienePermiso('INV_CONSULTAR') || \App\Support\Autorizacion::tienePermiso('INV_ENTRADA') || \App\Support\Autorizacion::tienePermiso('INV_AJUSTAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ route('inventario.index') }}">Inventario</a></li>
             @endif
+            @if (\App\Support\Autorizacion::tienePermiso('EMP_ADMINISTRAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('facturacion.empresa') }}">Empresa</a></li>
+            @endif
+            @if (\App\Support\Autorizacion::tienePermiso('RES_ADMINISTRAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('facturacion.resoluciones.index') }}">Resoluciones</a></li>
+            @endif
             @if (\App\Support\Autorizacion::tienePermiso('USR_ADMINISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/usuarios') }}">Usuarios</a></li>
             @endif

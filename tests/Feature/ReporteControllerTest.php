@@ -294,3 +294,82 @@ it('ingresos fuera del rango de fechas da cero sin error', function () {
         ->assertOk()
         ->assertSee('$0');
 });
+
+// ── Ventas vs. entradas ─────────────────────────────────
+it('vendedor sin RPT_VER recibe 403 en ventas-vs-entradas', function () {
+    loginComoVendedorSinRpt('vendedor.rpt.vsentradas@test.com');
+    $this->get('/reportes/ventas-vs-entradas')->assertForbidden();
+});
+
+it('ventas vs entradas no cuenta la reversión de una anulación como recibido', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaReporte($adminId, 'FVE');
+    $clienteId = crearClienteParaReporte();
+
+    ['productoId' => $productoId, 'loteId' => $loteId] = crearProductoParaReporte(['nombre' => 'Café VsEntradas']);
+
+    // Entrada real (recepción de mercancía) — motivo NULL
+    DB::table('movimientos_inventario')->insert([
+        'producto_id' => $productoId, 'lote_id' => $loteId,
+        'tipo' => 'entrada', 'cantidad' => 20, 'fecha' => now(),
+        'motivo' => null, 'usuario_id' => $adminId,
+    ]);
+
+    // Venta confirmada de 5 unidades
+    $ventaId = crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $adminId, 'resolucion_id' => $resoId,
+        'prefijo' => 'FVE', 'consecutivo' => 1,
+        'subtotal' => 1, 'total_iva' => 0, 'total' => 1,
+    ]);
+    crearDetalleVentaReporte([
+        'venta_id' => $ventaId, 'producto_id' => $productoId, 'lote_id' => $loteId,
+        'cantidad' => 5, 'precio_unitario' => 48000, 'porcentaje_iva' => 19,
+        'base_gravable' => 1, 'valor_iva' => 1, 'subtotal' => 1,
+    ]);
+
+    // Venta anulada de 7 unidades — su reversión de stock inserta tipo='entrada'
+    // con motivo='Anulación ...' y NO debe sumarse a "Recibido"
+    $ventaAnuladaId = crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $adminId, 'resolucion_id' => $resoId,
+        'prefijo' => 'FVE', 'consecutivo' => 2,
+        'subtotal' => 1, 'total_iva' => 0, 'total' => 1,
+        'estado' => 'anulada', 'motivo_anulacion' => 'test',
+    ]);
+    crearDetalleVentaReporte([
+        'venta_id' => $ventaAnuladaId, 'producto_id' => $productoId, 'lote_id' => $loteId,
+        'cantidad' => 7, 'precio_unitario' => 48000, 'porcentaje_iva' => 19,
+        'base_gravable' => 1, 'valor_iva' => 1, 'subtotal' => 1,
+    ]);
+    DB::table('movimientos_inventario')->insert([
+        'producto_id' => $productoId, 'lote_id' => $loteId,
+        'tipo' => 'entrada', 'cantidad' => 7, 'fecha' => now(),
+        'motivo' => 'Anulación FVE-00002', 'usuario_id' => $adminId,
+    ]);
+
+    $response = $this->get('/reportes/ventas-vs-entradas')->assertOk();
+    $response->assertSee('Café VsEntradas');
+
+    // Vendido = 5 (la venta anulada no cuenta); Recibido = 20 (solo la entrada real, no la reversión de 7)
+    $html = $response->getContent();
+    expect($html)->toContain('>5<');
+    expect($html)->toContain('>20<');
+    expect($html)->not->toContain('>27<'); // 20 + 7 sería el valor incorrecto si no se filtrara motivo
+});
+
+it('ventas vs entradas respeta el rango de fechas en ambos lados', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaReporte($adminId, 'FVF');
+    $clienteId = crearClienteParaReporte();
+
+    ['productoId' => $productoId, 'loteId' => $loteId] = crearProductoParaReporte(['nombre' => 'Café Fuera Rango']);
+
+    DB::table('movimientos_inventario')->insert([
+        'producto_id' => $productoId, 'lote_id' => $loteId,
+        'tipo' => 'entrada', 'cantidad' => 10, 'fecha' => now()->subYears(2),
+        'motivo' => null, 'usuario_id' => $adminId,
+    ]);
+
+    $this->get('/reportes/ventas-vs-entradas?desde=' . now()->toDateString() . '&hasta=' . now()->toDateString())
+        ->assertOk()
+        ->assertDontSee('Café Fuera Rango');
+});

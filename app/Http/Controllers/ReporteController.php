@@ -75,5 +75,45 @@ class ReporteController extends Controller
         return view('reportes.ingresos', compact('resumen', 'desde', 'hasta'));
     }
 
-    public function ventasVsEntradas(Request $request): View { abort(501); }
+    public function ventasVsEntradas(Request $request): View
+    {
+        $this->requierePermiso('RPT_VER');
+
+        $desde = $request->query('desde');
+        $hasta = $request->query('hasta');
+
+        $vendido = DB::table('detalle_ventas as dv')
+            ->join('ventas as v', 'v.id', '=', 'dv.venta_id')
+            ->where('v.estado', 'confirmada')
+            ->when($desde, fn ($q) => $q->whereDate('v.fecha', '>=', $desde))
+            ->when($hasta, fn ($q) => $q->whereDate('v.fecha', '<=', $hasta))
+            ->groupBy('dv.producto_id')
+            ->selectRaw('dv.producto_id, SUM(dv.cantidad) as total')
+            ->pluck('total', 'producto_id');
+
+        $recibido = DB::table('movimientos_inventario')
+            ->where('tipo', 'entrada')
+            ->whereNull('motivo')
+            ->when($desde, fn ($q) => $q->whereDate('fecha', '>=', $desde))
+            ->when($hasta, fn ($q) => $q->whereDate('fecha', '<=', $hasta))
+            ->groupBy('producto_id')
+            ->selectRaw('producto_id, SUM(cantidad) as total')
+            ->pluck('total', 'producto_id');
+
+        $productoIds = $vendido->keys()->merge($recibido->keys())->unique();
+        $nombres = DB::table('productos')->whereIn('id', $productoIds)->pluck('nombre', 'id');
+
+        $filas = $productoIds->map(function ($id) use ($vendido, $recibido, $nombres) {
+            $v = (int) ($vendido[$id] ?? 0);
+            $r = (int) ($recibido[$id] ?? 0);
+            return (object) [
+                'etiqueta'   => $nombres[$id] ?? '—',
+                'vendido'    => $v,
+                'recibido'   => $r,
+                'diferencia' => $r - $v,
+            ];
+        })->values();
+
+        return view('reportes.ventas-vs-entradas', compact('filas', 'desde', 'hasta'));
+    }
 }

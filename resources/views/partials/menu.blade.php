@@ -7,9 +7,9 @@
     Hoy coinciden porque la semilla asigna estos permisos solo a quien
     también cumple la zona, pero son dos mecanismos independientes.
 -->
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
     <div class="container-fluid">
-        <a class="navbar-brand" href="{{ url('/') }}">CaféSIGEV</a>
+        <a class="navbar-brand" href="{{ url('/') }}">Cafe Tales</a>
         <ul class="navbar-nav">
             @if (\App\Support\Autorizacion::tienePermiso('VTA_REGISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/ventas') }}">Ventas</a></li>

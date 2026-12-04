@@ -11,6 +11,10 @@ test('GET /login shows the form', function () {
     $this->get('/login')->assertStatus(200)->assertSee('form', escape: false);
 });
 
+test('GET /login shows the Cafe Tales brand', function () {
+    $this->get('/login')->assertSee('Cafe Tales');
+});
+
 test('correct credentials log in and load the role permission codes into session', function () {
     $response = $this->post('/login', [
         'email' => 'admin@cafesigev.com',

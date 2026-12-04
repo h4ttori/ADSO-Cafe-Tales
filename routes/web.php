@@ -6,6 +6,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EtiquetaController;
 use App\Http\Controllers\FincaController;
+use App\Http\Controllers\FacturacionController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\LoteController;
 use App\Http\Controllers\PerfilClienteController;
@@ -63,6 +64,17 @@ Route::middleware(['auth', 'zona:personal'])->group(function () {
     Route::get('/inventario', [InventarioController::class, 'index'])->name('inventario.index');
     Route::get('/inventario/movimientos', [InventarioController::class, 'movimientos'])->name('inventario.movimientos');
     Route::post('/inventario/movimiento', [InventarioController::class, 'registrarMovimiento'])->name('inventario.movimiento');
+});
+
+// FAC — Facturación
+Route::middleware(['auth', 'zona:personal'])->prefix('facturacion')->name('facturacion.')->group(function () {
+    Route::get('empresa', [FacturacionController::class, 'empresa'])->name('empresa');
+    Route::post('empresa', [FacturacionController::class, 'guardarEmpresa'])->name('empresa.guardar');
+
+    Route::get('resoluciones', [FacturacionController::class, 'resoluciones'])->name('resoluciones.index');
+    Route::get('resoluciones/crear', [FacturacionController::class, 'crearResolucion'])->name('resoluciones.crear');
+    Route::post('resoluciones', [FacturacionController::class, 'guardarResolucion'])->name('resoluciones.guardar');
+    Route::post('resoluciones/{resolucion}/estado', [FacturacionController::class, 'toggleEstadoResolucion'])->name('resoluciones.estado');
 });
 
 Route::middleware(['auth', 'zona:cliente'])->group(function () {

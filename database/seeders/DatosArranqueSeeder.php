@@ -10,20 +10,9 @@ class DatosArranqueSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('empresa')->insert([
-            'nit' => '901234567',
-            'digito_verificacion' => '8',
-            'razon_social' => 'Relatos de Finca S.A.S.',
-            'nombre_comercial' => 'Relatos de Finca',
-            'direccion' => 'Calle 5 # 38-25',
-            'telefono' => '3155551234',
-            'email' => 'facturacion@relatosdefinca.com',
-            'municipio' => 'Cali',
-            'departamento' => 'Valle del Cauca',
-            'regimen' => 'Responsable de IVA',
-            'responsable_iva' => true,
-            'fila_unica' => 1,
-        ]);
+        // Empresa se configura desde el formulario FAC (/facturacion/empresa).
+        // No se siembra una fila por defecto: el administrador la registra en
+        // su primera sesión con el sistema.
 
         $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
         DB::table('resoluciones_facturacion')->insert([

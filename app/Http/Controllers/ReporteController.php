@@ -21,7 +21,7 @@ class ReporteController extends Controller
 
         $desde  = $request->query('desde');
         $hasta  = $request->query('hasta');
-        $limite = (int) $request->query('limite', 10);
+        $limite = max(1, (int) $request->query('limite', 10));
 
         $filas = DB::table('detalle_ventas as dv')
             ->join('ventas as v', 'v.id', '=', 'dv.venta_id')
@@ -37,6 +37,7 @@ class ReporteController extends Controller
 
         return view('reportes.mas-vendidos', compact('filas', 'desde', 'hasta', 'limite'));
     }
+
     public function ventasPorVendedor(Request $request): View { abort(501); }
     public function ingresos(Request $request): View { abort(501); }
     public function ventasVsEntradas(Request $request): View { abort(501); }

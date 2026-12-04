@@ -131,3 +131,32 @@ it('admin puede activar/desactivar resolución', function () {
 
     expect(DB::table('resoluciones_facturacion')->find($id)->estado)->toBe('inactiva');
 });
+
+it('vendedor no puede cambiar estado de resolución de otro vendedor', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+
+    $id = DB::table('resoluciones_facturacion')->insertGetId([
+        'numero' => 'RES-OWN', 'vendedor_id' => $adminId, 'prefijo' => 'FT2',
+        'rango_desde' => 1, 'rango_hasta' => 100, 'consecutivo_actual' => 0,
+        'fecha_desde' => '2026-01-01', 'fecha_hasta' => '2026-12-31', 'estado' => 'activa',
+    ]);
+
+    $this->post('/logout');
+
+    // Dar RES_ADMINISTRAR al rol Vendedor para que pase la primera guardia
+    $permisoId = DB::table('permisos')->where('codigo', 'RES_ADMINISTRAR')->value('id');
+    DB::table('rol_permisos')->insert(['rol_id' => 2, 'permiso_id' => $permisoId]);
+
+    DB::table('usuarios')->insert([
+        'nombre'        => 'Otro Vendedor',
+        'email'         => 'otro.vendedor@test.com',
+        'password_hash' => bcrypt('Otro2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'otro.vendedor@test.com', 'password' => 'Otro2026!']);
+
+    $this->post("/facturacion/resoluciones/{$id}/estado")
+        ->assertForbidden();
+});

@@ -58,7 +58,7 @@ class FacturacionController extends Controller
         $this->requierePermiso('RES_ADMINISTRAR');
 
         $datos = $request->validate([
-            'numero'      => ['required', 'string', 'max:50', 'unique:resoluciones_facturacion,numero'],
+            'numero'      => ['required', 'string', 'max:30', 'unique:resoluciones_facturacion,numero'],
             'prefijo'     => [
                 'required',
                 'string',

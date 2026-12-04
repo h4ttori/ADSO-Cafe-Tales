@@ -9,7 +9,6 @@
         <h1 class="h4 mb-0">Registrar venta</h1>
 
         @php
-            $totalCarrito = collect($carrito)->sum(fn($i) => $i['precio_unitario'] * $i['cantidad']);
             $cantidadItems = count($carrito);
         @endphp
 
@@ -32,8 +31,9 @@
     {{-- Búsqueda y filtro --}}
     <form method="GET" action="{{ route('ventas.nueva') }}" class="d-flex gap-2 mb-4">
         <input type="text" name="buscar" value="{{ $buscar }}"
-               class="form-control" placeholder="Buscar café..." style="max-width:300px">
-        <select name="categoria_id" class="form-select" style="max-width:200px">
+               class="form-control" placeholder="Buscar café..." style="max-width:300px"
+               aria-label="Buscar producto">
+        <select name="categoria_id" class="form-select" style="max-width:200px" aria-label="Filtrar por categoría">
             <option value="">Todas las categorías</option>
             @foreach($categorias as $cat)
                 <option value="{{ $cat->id }}" {{ $categoriaId == $cat->id ? 'selected' : '' }}>{{ $cat->nombre }}</option>
@@ -101,9 +101,13 @@
                                     </div>
                                 </form>
                             @else
-                                <a href="{{ route('ventas.lotes', $producto) }}" class="btn btn-outline-success btn-sm w-100">
-                                    Elegir lote ({{ $lotesActivos->count() }})
-                                </a>
+                                @if($lotesActivos->count() > 0)
+                                    <a href="{{ route('ventas.lotes', $producto) }}" class="btn btn-outline-success btn-sm w-100">
+                                        Elegir lote ({{ $lotesActivos->count() }})
+                                    </a>
+                                @else
+                                    <span class="badge bg-secondary w-100">Sin stock</span>
+                                @endif
                             @endif
                         </div>
                     </div>
@@ -125,7 +129,7 @@
                     </svg>
                     Carrito de venta
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
 
             <div class="modal-body">
@@ -165,7 +169,7 @@
                                         <form method="POST" action="{{ route('ventas.carrito.quitar') }}">
                                             @csrf
                                             <input type="hidden" name="lote_id" value="{{ $item['lote_id'] }}">
-                                            <button type="submit" class="btn btn-link btn-sm text-danger p-0">✕</button>
+                                            <button type="submit" class="btn btn-link btn-sm text-danger p-0" aria-label="Quitar del carrito">✕</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -178,8 +182,8 @@
                         <div class="row align-items-end">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label fw-semibold">Cliente</label>
-                                    <select name="cliente_id" class="form-select" required>
+                                    <label for="cliente_id" class="form-label fw-semibold">Cliente</label>
+                                    <select id="cliente_id" name="cliente_id" class="form-select" required>
                                         <option value="">— Seleccione —</option>
                                         @foreach($clientes as $cl)
                                             <option value="{{ $cl->id }}">{{ $cl->nombre }}</option>
@@ -187,8 +191,8 @@
                                     </select>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label fw-semibold">Medio de pago</label>
-                                    <select name="medio_pago" class="form-select" required>
+                                    <label for="medio_pago" class="form-label fw-semibold">Medio de pago</label>
+                                    <select id="medio_pago" name="medio_pago" class="form-select" required>
                                         <option value="efectivo">Efectivo</option>
                                         <option value="tarjeta">Tarjeta</option>
                                         <option value="transferencia">Transferencia</option>
@@ -209,11 +213,4 @@
     </div>
 </div>
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    // Auto-open cart modal if it was open before a redirect (cart had items)
-});
-</script>
-@endpush
 @endsection

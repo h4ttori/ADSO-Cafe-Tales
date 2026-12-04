@@ -364,3 +364,80 @@ it('vendedor ve sólo sus propias ventas por defecto', function () {
     $response->assertSee('FV-00001');       // own venta
     $response->assertDontSee('FT-00001');   // admin's venta — must NOT appear
 });
+
+// ── anular() ──────────────────────────────────────────────
+it('admin puede anular su propia venta', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaVendedor();
+
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'C',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '77777',
+        'estado'            => 'activo',
+    ]);
+
+    $ventaId = DB::table('ventas')->insertGetId([
+        'cliente_id'       => $clienteId,
+        'usuario_id'       => $adminId,
+        'resolucion_id'    => $resoId,
+        'prefijo'          => 'FT',
+        'consecutivo'      => 1,
+        'fecha'            => now(),
+        'subtotal'         => 1,
+        'total_iva'        => 0,
+        'total'            => 1,
+        'medio_pago'       => 'efectivo',
+        'estado'           => 'confirmada',
+        'motivo_anulacion' => null,
+    ]);
+
+    $this->post("/ventas/{$ventaId}/anular", ['motivo_anulacion' => 'Error de precio'])
+        ->assertRedirect();
+
+    expect(DB::table('ventas')->where('id', $ventaId)->value('estado'))->toBe('anulada');
+    expect(DB::table('ventas')->where('id', $ventaId)->value('motivo_anulacion'))->toBe('Error de precio');
+});
+
+it('vendedor sin VTA_ANULAR no puede anular', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaVendedor();
+
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'C',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '88888',
+        'estado'            => 'activo',
+    ]);
+
+    $ventaId = DB::table('ventas')->insertGetId([
+        'cliente_id'       => $clienteId,
+        'usuario_id'       => $adminId,
+        'resolucion_id'    => $resoId,
+        'prefijo'          => 'FT',
+        'consecutivo'      => 1,
+        'fecha'            => now(),
+        'subtotal'         => 1,
+        'total_iva'        => 0,
+        'total'            => 1,
+        'medio_pago'       => 'efectivo',
+        'estado'           => 'confirmada',
+        'motivo_anulacion' => null,
+    ]);
+
+    $this->post('/logout');
+    DB::table('usuarios')->insert([
+        'nombre'        => 'Vendedor Anular',
+        'email'         => 'vendedor.anular@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.anular@test.com', 'password' => 'Vendedor2026!']);
+
+    $this->post("/ventas/{$ventaId}/anular", ['motivo_anulacion' => 'test'])
+        ->assertForbidden();
+});

@@ -250,6 +250,24 @@ class VentaController extends Controller
         return view('ventas.factura', compact('venta', 'empresa'));
     }
 
-    public function anular(Request $request, Venta $venta): RedirectResponse { abort(501); }
+    public function anular(Request $request, Venta $venta): RedirectResponse
+    {
+        $this->requierePermiso('VTA_ANULAR');
+        $this->autorizarPropietario($venta->usuario_id, 'VTA_ANULAR');
+
+        abort_if($venta->estado === 'anulada', 422, 'La venta ya está anulada.');
+
+        $datos = $request->validate([
+            'motivo_anulacion' => ['required', 'string', 'max:255'],
+        ]);
+
+        $venta->update([
+            'estado'           => 'anulada',
+            'motivo_anulacion' => $datos['motivo_anulacion'],
+        ]);
+
+        return redirect()->route('ventas.factura', $venta)
+            ->with('exito', 'Venta anulada.');
+    }
     public function misCompras(): View { abort(501); }
 }

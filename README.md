@@ -17,9 +17,10 @@ documentación del proyecto — dónde vive cada spec y plan, y las políticas
 para usarlos — ver [`CLAUDE.md`](CLAUDE.md).
 
 Módulos de negocio ya construidos sobre el esqueleto: Usuarios/Roles,
-Taxonomía (Categorías/Etiquetas), Fincas, Productos, Clientes e Inventario —
-cada uno con su spec en `docs/superpowers/specs/` y su plan en
-`docs/superpowers/plans/`.
+Taxonomía (Categorías/Etiquetas), Fincas, Productos, Clientes, Inventario,
+Facturación (empresa + resoluciones DIAN) y Ventas (carrito, facturación,
+anulación con reversión de stock, listado y mis-compras) — cada uno con su
+spec en `docs/superpowers/specs/` y su plan en `docs/superpowers/plans/`.
 La documentación funcional original (pre-migración, Java/JSP) vive en
 `../DevAI_nw/APP-CafeSIGEV-Laravel/`.
 

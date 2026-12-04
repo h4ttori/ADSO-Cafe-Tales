@@ -149,3 +149,23 @@ misma variable. Ninguna vista del proyecto usa hoy esas otras utilidades
 agrega `text-light` o `border-light` a algún Blade, el texto/borde quedaría
 en el mismo tono crema que el fondo, prácticamente invisible. Documentado
 también como comentario en `resources/css/marca.css`.
+
+## Adenda post-implementación Tarea 4 (2026-12-04)
+
+> Este documento ya fue aprobado; esta sección se **agrega**, no reemplaza
+> nada del cuerpo original.
+
+La sección "Sin cambios" de este documento asumía que
+`ventas/factura.blade.php` (y su layout, `layouts/factura.blade.php`)
+quedaría visualmente intacto solo por no haber sido editado en ninguna
+tarea del plan. Esa suposición era incorrecta: el layout carga
+`@vite(['resources/css/app.css'])`, el mismo `app.css` que ahora importa
+`marca.css` globalmente — así que la factura impresa sí heredaba fondo
+crema, botón terracota y títulos en Lora, pese a que ningún Blade de
+facturación fue tocado. Detectado en la verificación manual de la Tarea 4.
+
+**Corrección aplicada:** `resources/css/factura.css` (solo el `@import` de
+Bootstrap, sin `marca.css`) como entry point de Vite propio para
+`layouts/factura.blade.php`, en vez de compartir `app.css` con el resto de
+la app. Ver `docs/bitacora-2026-12-04.md`, sección 6, para el detalle
+completo y la verificación.

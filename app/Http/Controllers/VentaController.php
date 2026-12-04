@@ -225,7 +225,19 @@ class VentaController extends Controller
 
         return redirect()->route('ventas.factura', $ventaId);
     }
-    public function index(Request $request): View { abort(501); }
+    public function index(Request $request): View
+    {
+        $this->requiereAlgunPermiso(['VTA_CONSULTAR_PROPIAS', 'VTA_CONSULTAR_TODAS']);
+
+        $verTodas = \App\Support\Autorizacion::tienePermiso('VTA_CONSULTAR_TODAS');
+
+        $ventas = Venta::with(['cliente', 'usuario'])
+            ->when(!$verTodas, fn($q) => $q->where('usuario_id', Auth::id()))
+            ->orderByDesc('fecha')
+            ->paginate(20);
+
+        return view('ventas.index', compact('ventas', 'verTodas'));
+    }
 
     public function factura(Venta $venta): View
     {

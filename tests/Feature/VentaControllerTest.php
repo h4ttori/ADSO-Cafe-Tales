@@ -305,3 +305,62 @@ it('vendedor sin VTA_CONSULTAR_TODAS no puede ver factura ajena', function () {
 
     $this->get("/ventas/{$ventaId}/factura")->assertForbidden();
 });
+
+// ── index() ───────────────────────────────────────────────
+it('vendedor ve sólo sus propias ventas por defecto', function () {
+    // Create admin's venta (admin logged in from beforeEach)
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaVendedor();   // FT resolution for admin, FE deactivated
+
+    $ccId      = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'C',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '55555',
+        'estado'            => 'activo',
+    ]);
+    DB::table('ventas')->insert([
+        'cliente_id'    => $clienteId,
+        'usuario_id'    => $adminId,
+        'resolucion_id' => $resoId,
+        'prefijo'       => 'FT', 'consecutivo' => 1, 'fecha' => now(),
+        'subtotal'      => 1, 'total_iva' => 0, 'total' => 1,
+        'medio_pago'    => 'efectivo', 'estado' => 'confirmada',
+    ]);
+
+    // Switch to Vendedor (rol_id=2 → VTA_CONSULTAR_PROPIAS but NOT VTA_CONSULTAR_TODAS)
+    $this->post('/logout');
+    $vendedorId = DB::table('usuarios')->insertGetId([
+        'nombre'        => 'Vendedor Index',
+        'email'         => 'vendedor.index@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.index@test.com', 'password' => 'Vendedor2026!']);
+
+    // Create Vendedor's own resolution (FV prefix — no conflict)
+    $vendedorResoId = DB::table('resoluciones_facturacion')->insertGetId([
+        'numero'              => 'RES-VND-' . uniqid(),
+        'vendedor_id'         => $vendedorId,
+        'prefijo'             => 'FV',
+        'rango_desde'         => 1, 'rango_hasta' => 100, 'consecutivo_actual' => 0,
+        'fecha_desde'         => now()->subDay()->toDateString(),
+        'fecha_hasta'         => now()->addYear()->toDateString(),
+        'estado'              => 'activa',
+    ]);
+
+    DB::table('ventas')->insert([
+        'cliente_id'    => $clienteId,
+        'usuario_id'    => $vendedorId,
+        'resolucion_id' => $vendedorResoId,
+        'prefijo'       => 'FV', 'consecutivo' => 1, 'fecha' => now(),
+        'subtotal'      => 1, 'total_iva' => 0, 'total' => 1,
+        'medio_pago'    => 'efectivo', 'estado' => 'confirmada',
+    ]);
+
+    $response = $this->get('/ventas')->assertOk();
+    $response->assertSee('FV-00001');       // own venta
+    $response->assertDontSee('FT-00001');   // admin's venta — must NOT appear
+});

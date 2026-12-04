@@ -50,3 +50,20 @@
 h1, h2, h3, h4, h5, h6, .navbar-brand {
   font-family: 'Lora', Georgia, serif;
 }
+
+/* El navbar principal usa navbar-dark + bg-primary (terracota) — el
+   texto de link por defecto de navbar-dark es blanco al 55% de opacidad
+   (~3.1:1 de contraste sobre #8B4F3A, por debajo del mínimo AA de 4.5:1).
+   Se sube la opacidad para que los links no activos también pasen AA. */
+.navbar-dark {
+  --bs-navbar-color: rgba(255, 255, 255, 0.85);
+  --bs-navbar-hover-color: rgba(255, 255, 255, 0.95);
+}
+
+/* El botón "Salir" (btn-outline-secondary) hereda el gris #6c757d de
+   Bootstrap, que da ~1.4:1 de contraste sobre el navbar terracota —
+   casi invisible. Se fija en blanco solo dentro del navbar. */
+.navbar .btn-outline-secondary {
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: #fff;
+}

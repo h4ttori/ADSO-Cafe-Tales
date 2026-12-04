@@ -133,3 +133,10 @@ test('the menu shows Mi perfil for an Administrador', function () {
 
     $this->get('/')->assertSee('Mi perfil');
 });
+
+test('the navbar shows the Cafe Tales brand with the primary background', function () {
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $response = $this->get('/')->assertSee('Cafe Tales');
+    $response->assertSee('navbar-dark bg-primary', false);
+});

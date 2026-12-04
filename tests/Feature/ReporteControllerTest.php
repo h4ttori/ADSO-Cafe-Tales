@@ -30,3 +30,167 @@ it('vendedor sin RPT_VER recibe 403 en el menú de reportes', function () {
 
     $this->get('/reportes')->assertForbidden();
 });
+
+// ── Helpers compartidos por los reportes ──────────────────
+function crearProductoParaReporte(array $overrides = []): array
+{
+    $vendedorId  = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $categoriaId = DB::table('categorias')->first()->id;
+
+    $productoId = DB::table('productos')->insertGetId(array_merge([
+        'codigo'              => 'RPT-' . uniqid(),
+        'nombre'               => 'Café Reporte',
+        'descripcion'          => 'desc',
+        'categoria_id'         => $categoriaId,
+        'finca_id'             => null,
+        'vendedor_id'          => $vendedorId,
+        'precio_compra'        => 20000,
+        'precio_venta'         => 48000,
+        'porcentaje_iva'       => 19,
+        'unidad_medida'        => 'kg',
+        'cantidad_disponible'  => 20,
+        'cantidad_minima'      => 1,
+        'imagen'               => null,
+        'estado'               => 'activo',
+    ], $overrides));
+
+    $loteId = DB::table('lotes')->insertGetId([
+        'codigo'              => 'LOTE-RPT-' . uniqid(),
+        'producto_id'         => $productoId,
+        'cantidad_disponible' => 20,
+        'fecha_ingreso'       => now()->toDateString(),
+        'fecha_vencimiento'   => now()->addYear()->toDateString(),
+        'estado'              => 'activo',
+    ]);
+
+    return compact('productoId', 'loteId');
+}
+
+function crearResolucionParaReporte(int $vendedorId, string $prefijo): int
+{
+    return DB::table('resoluciones_facturacion')->insertGetId([
+        'numero'             => 'RES-RPT-' . uniqid(),
+        'vendedor_id'        => $vendedorId,
+        'prefijo'            => $prefijo,
+        'rango_desde'        => 1,
+        'rango_hasta'        => 1000,
+        'consecutivo_actual' => 0,
+        'fecha_desde'        => now()->subDay()->toDateString(),
+        'fecha_hasta'        => now()->addYear()->toDateString(),
+        'estado'             => 'activa',
+    ]);
+}
+
+function crearClienteParaReporte(): int
+{
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    return DB::table('clientes')->insertGetId([
+        'nombre'            => 'Cliente Reporte',
+        'tipo_documento_id' => $ccId,
+        'documento'         => (string) random_int(10000000, 99999999),
+        'estado'            => 'activo',
+    ]);
+}
+
+function crearVentaConfirmada(array $datos): int
+{
+    return DB::table('ventas')->insertGetId(array_merge([
+        'fecha'            => now(),
+        'medio_pago'       => 'efectivo',
+        'estado'           => 'confirmada',
+        'motivo_anulacion' => null,
+    ], $datos));
+}
+
+function crearDetalleVentaReporte(array $datos): void
+{
+    DB::table('detalle_ventas')->insert($datos);
+}
+
+function loginComoVendedorSinRpt(string $email): void
+{
+    DB::table('usuarios')->insert([
+        'nombre' => 'Vendedor Sin RPT', 'email' => $email,
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    test()->post('/logout');
+    test()->post('/login', ['email' => $email, 'password' => 'Vendedor2026!']);
+}
+
+// ── Productos más vendidos ─────────────────────────────────
+it('vendedor sin RPT_VER recibe 403 en mas-vendidos', function () {
+    loginComoVendedorSinRpt('vendedor.rpt.masvendidos@test.com');
+    $this->get('/reportes/mas-vendidos')->assertForbidden();
+});
+
+it('productos más vendidos ordena por unidades y excluye ventas anuladas', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaReporte($adminId, 'FM');
+    $clienteId = crearClienteParaReporte();
+
+    ['productoId' => $productoA, 'loteId' => $loteA] = crearProductoParaReporte(['nombre' => 'Café A']);
+    ['productoId' => $productoB, 'loteId' => $loteB] = crearProductoParaReporte(['nombre' => 'Café B']);
+
+    $ventaId = crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $adminId, 'resolucion_id' => $resoId,
+        'prefijo' => 'FM', 'consecutivo' => 1,
+        'subtotal' => 80672, 'total_iva' => 15328, 'total' => 96000,
+    ]);
+    crearDetalleVentaReporte([
+        'venta_id' => $ventaId, 'producto_id' => $productoA, 'lote_id' => $loteA,
+        'cantidad' => 2, 'precio_unitario' => 48000, 'porcentaje_iva' => 19,
+        'base_gravable' => 80672, 'valor_iva' => 15328, 'subtotal' => 96000,
+    ]);
+    crearDetalleVentaReporte([
+        'venta_id' => $ventaId, 'producto_id' => $productoB, 'lote_id' => $loteB,
+        'cantidad' => 1, 'precio_unitario' => 48000, 'porcentaje_iva' => 19,
+        'base_gravable' => 40336, 'valor_iva' => 7664, 'subtotal' => 48000,
+    ]);
+
+    // Venta anulada con el mismo producto A — no debe contar
+    $ventaAnuladaId = crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $adminId, 'resolucion_id' => $resoId,
+        'prefijo' => 'FM', 'consecutivo' => 2,
+        'subtotal' => 1, 'total_iva' => 0, 'total' => 1,
+        'estado' => 'anulada', 'motivo_anulacion' => 'test',
+    ]);
+    crearDetalleVentaReporte([
+        'venta_id' => $ventaAnuladaId, 'producto_id' => $productoA, 'lote_id' => $loteA,
+        'cantidad' => 99, 'precio_unitario' => 48000, 'porcentaje_iva' => 19,
+        'base_gravable' => 1, 'valor_iva' => 1, 'subtotal' => 1,
+    ]);
+
+    $response = $this->get('/reportes/mas-vendidos')->assertOk();
+    $response->assertSeeInOrder(['Café A', 'Café B']);
+    $response->assertDontSee('99'); // unidades de la venta anulada no deben aparecer
+});
+
+it('productos más vendidos respeta el parámetro limite', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaReporte($adminId, 'FL');
+    $clienteId = crearClienteParaReporte();
+
+    ['productoId' => $productoA, 'loteId' => $loteA] = crearProductoParaReporte(['nombre' => 'Café Límite A']);
+    ['productoId' => $productoB, 'loteId' => $loteB] = crearProductoParaReporte(['nombre' => 'Café Límite B']);
+
+    $ventaId = crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $adminId, 'resolucion_id' => $resoId,
+        'prefijo' => 'FL', 'consecutivo' => 1,
+        'subtotal' => 1, 'total_iva' => 0, 'total' => 1,
+    ]);
+    crearDetalleVentaReporte([
+        'venta_id' => $ventaId, 'producto_id' => $productoA, 'lote_id' => $loteA,
+        'cantidad' => 5, 'precio_unitario' => 48000, 'porcentaje_iva' => 19,
+        'base_gravable' => 1, 'valor_iva' => 1, 'subtotal' => 1,
+    ]);
+    crearDetalleVentaReporte([
+        'venta_id' => $ventaId, 'producto_id' => $productoB, 'lote_id' => $loteB,
+        'cantidad' => 3, 'precio_unitario' => 48000, 'porcentaje_iva' => 19,
+        'base_gravable' => 1, 'valor_iva' => 1, 'subtotal' => 1,
+    ]);
+
+    $response = $this->get('/reportes/mas-vendidos?limite=1')->assertOk();
+    $response->assertSee('Café Límite A');
+    $response->assertDontSee('Café Límite B');
+});

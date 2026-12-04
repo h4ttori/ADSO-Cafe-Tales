@@ -129,3 +129,107 @@ it('otro vendedor sin VTA_CONSULTAR_TODAS no puede ver lotes de producto ajeno',
     $this->get("/ventas/lotes/{$productoId}")
         ->assertForbidden();
 });
+
+// ── facturar() ────────────────────────────────────────────
+function crearResolucionParaVendedor(): int
+{
+    $vendedorId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    // Deactivate seeder resolution to avoid non-deterministic firstOrFail() picks
+    DB::table('resoluciones_facturacion')->where('vendedor_id', $vendedorId)->update(['estado' => 'inactiva']);
+    return DB::table('resoluciones_facturacion')->insertGetId([
+        'numero'              => 'RES-TEST-' . uniqid(),
+        'vendedor_id'         => $vendedorId,
+        'prefijo'             => 'FT',
+        'rango_desde'         => 1,
+        'rango_hasta'         => 1000,
+        'consecutivo_actual'  => 0,
+        'fecha_desde'         => now()->subDay()->toDateString(),
+        'fecha_hasta'         => now()->addYear()->toDateString(),
+        'estado'              => 'activa',
+    ]);
+}
+
+it('facturar crea venta y descuenta stock', function () {
+    ['loteId' => $loteId, 'productoId' => $productoId] = crearProductoConLote([], ['cantidad_disponible' => 10]);
+    crearResolucionParaVendedor();
+
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'Cliente Test',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '99999',
+        'estado'            => 'activo',
+    ]);
+
+    session(['carrito' => [
+        $loteId => [
+            'lote_id'           => $loteId,
+            'producto_id'       => $productoId,
+            'nombre_producto'   => 'Café Test',
+            'codigo_lote'       => 'L-01',
+            'fecha_vencimiento' => now()->addYear()->toDateString(),
+            'precio_unitario'   => 48000.00,
+            'porcentaje_iva'    => 19.0,
+            'cantidad'          => 2,
+        ],
+    ]]);
+
+    $this->post('/ventas/facturar', [
+        'cliente_id' => $clienteId,
+        'medio_pago' => 'efectivo',
+    ])->assertRedirect();
+
+    expect(DB::table('ventas')->count())->toBe(1);
+    expect(DB::table('detalle_ventas')->count())->toBe(1);
+    expect(DB::table('movimientos_inventario')->where('tipo', 'salida')->count())->toBe(1);
+    expect(DB::table('lotes')->where('id', $loteId)->value('cantidad_disponible'))->toBe(8);
+    expect(DB::table('resoluciones_facturacion')->where('prefijo', 'FT')->value('consecutivo_actual'))->toBe(1);
+    expect(session('carrito'))->toBeEmpty();
+});
+
+it('facturar falla si el carrito está vacío', function () {
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'C',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '00001',
+        'estado'            => 'activo',
+    ]);
+    session(['carrito' => []]);
+
+    $this->post('/ventas/facturar', ['cliente_id' => $clienteId, 'medio_pago' => 'efectivo'])
+        ->assertStatus(422);
+});
+
+it('facturar falla sin resolución activa del vendedor', function () {
+    // Deactivate all resolutions so none is active
+    DB::table('resoluciones_facturacion')->update(['estado' => 'inactiva']);
+
+    ['loteId' => $loteId, 'productoId' => $productoId] = crearProductoConLote();
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'C2',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '00002',
+        'estado'            => 'activo',
+    ]);
+
+    session(['carrito' => [
+        $loteId => [
+            'lote_id'           => $loteId,
+            'producto_id'       => $productoId,
+            'nombre_producto'   => 'X',
+            'codigo_lote'       => 'L',
+            'fecha_vencimiento' => now()->addYear()->toDateString(),
+            'precio_unitario'   => 48000.0,
+            'porcentaje_iva'    => 19.0,
+            'cantidad'          => 1,
+        ],
+    ]]);
+
+    $this->post('/ventas/facturar', ['cliente_id' => $clienteId, 'medio_pago' => 'efectivo'])
+        ->assertRedirect();
+
+    expect(session()->has('error'))->toBeTrue();
+    expect(DB::table('ventas')->count())->toBe(0);
+});

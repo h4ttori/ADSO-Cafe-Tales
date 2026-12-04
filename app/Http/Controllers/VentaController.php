@@ -10,6 +10,7 @@ use App\Models\Venta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class VentaController extends Controller
@@ -113,7 +114,116 @@ class VentaController extends Controller
         return view('ventas.lotes', compact('producto', 'lotes'));
     }
 
-    public function facturar(Request $request): RedirectResponse { abort(501); }
+    public function facturar(Request $request): RedirectResponse
+    {
+        $this->requierePermiso('VTA_REGISTRAR');
+
+        $carrito = session('carrito', []);
+        abort_if(empty($carrito), 422, 'El carrito está vacío.');
+
+        $validated = $request->validate([
+            'cliente_id' => ['required', 'integer', 'exists:clientes,id'],
+            'medio_pago' => ['required', 'in:efectivo,tarjeta,transferencia'],
+        ]);
+
+        $ventaId = null;
+
+        try {
+            DB::transaction(function () use ($validated, $carrito, &$ventaId) {
+                $resolucion = \App\Models\Resolucion::lockForUpdate()
+                    ->where('vendedor_id', Auth::id())
+                    ->where('estado', 'activa')
+                    ->whereDate('fecha_desde', '<=', today())
+                    ->whereDate('fecha_hasta', '>=', today())
+                    ->whereRaw('consecutivo_actual < rango_hasta')
+                    ->firstOrFail();
+
+                $consecutivo = $resolucion->consecutivo_actual + 1;
+
+                $renglones = [];
+                foreach ($carrito as $item) {
+                    $lote = Lote::lockForUpdate()
+                        ->where('id', $item['lote_id'])
+                        ->where('estado', 'activo')
+                        ->where('fecha_vencimiento', '>=', today())
+                        ->where('cantidad_disponible', '>=', $item['cantidad'])
+                        ->firstOrFail();
+
+                    $producto = Producto::findOrFail($lote->producto_id);
+
+                    $cantidad = $item['cantidad'];
+                    $precio   = (float) $producto->precio_venta;
+                    $pct      = (float) $producto->porcentaje_iva;
+                    $subtotal = round($precio * $cantidad, 2);
+                    $base     = round($subtotal / (1 + $pct / 100), 2, PHP_ROUND_HALF_UP);
+                    $valorIva = round($subtotal - $base, 2);
+
+                    $renglones[] = compact('lote', 'producto', 'cantidad', 'precio', 'pct', 'subtotal', 'base', 'valorIva');
+                }
+
+                $totalBase = round(array_sum(array_column($renglones, 'base')), 2);
+                $totalIva  = round(array_sum(array_column($renglones, 'valorIva')), 2);
+                $total     = round(array_sum(array_column($renglones, 'subtotal')), 2);
+
+                $ventaId = DB::table('ventas')->insertGetId([
+                    'cliente_id'    => $validated['cliente_id'],
+                    'usuario_id'    => Auth::id(),
+                    'resolucion_id' => $resolucion->id,
+                    'prefijo'       => $resolucion->prefijo,
+                    'consecutivo'   => $consecutivo,
+                    'fecha'         => now(),
+                    'subtotal'      => $totalBase,
+                    'total_iva'     => $totalIva,
+                    'total'         => $total,
+                    'medio_pago'    => $validated['medio_pago'],
+                    'estado'        => 'confirmada',
+                ]);
+
+                foreach ($renglones as $r) {
+                    DB::table('detalle_ventas')->insert([
+                        'venta_id'        => $ventaId,
+                        'producto_id'     => $r['producto']->id,
+                        'lote_id'         => $r['lote']->id,
+                        'cantidad'        => $r['cantidad'],
+                        'precio_unitario' => $r['precio'],
+                        'porcentaje_iva'  => $r['pct'],
+                        'base_gravable'   => $r['base'],
+                        'valor_iva'       => $r['valorIva'],
+                        'subtotal'        => $r['subtotal'],
+                    ]);
+
+                    DB::table('lotes')
+                        ->where('id', $r['lote']->id)
+                        ->decrement('cantidad_disponible', $r['cantidad']);
+
+                    DB::table('productos')
+                        ->where('id', $r['producto']->id)
+                        ->decrement('cantidad_disponible', $r['cantidad']);
+
+                    DB::table('movimientos_inventario')->insert([
+                        'producto_id' => $r['producto']->id,
+                        'lote_id'     => $r['lote']->id,
+                        'tipo'        => 'salida',
+                        'cantidad'    => $r['cantidad'],
+                        'fecha'       => now(),
+                        'motivo'      => 'Factura ' . $resolucion->prefijo . '-' . str_pad($consecutivo, 5, '0', STR_PAD_LEFT),
+                        'usuario_id'  => Auth::id(),
+                    ]);
+                }
+
+                DB::table('resoluciones_facturacion')
+                    ->where('id', $resolucion->id)
+                    ->increment('consecutivo_actual');
+            });
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return redirect()->route('ventas.nueva')
+                ->with('error', 'No se pudo facturar: sin resolución activa o stock insuficiente. Revise el carrito.');
+        }
+
+        session()->forget('carrito');
+
+        return redirect()->route('ventas.factura', $ventaId);
+    }
     public function index(Request $request): View { abort(501); }
     public function factura(Venta $venta): View { abort(501); }
     public function anular(Request $request, Venta $venta): RedirectResponse { abort(501); }

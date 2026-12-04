@@ -81,19 +81,34 @@ Ejemplo de aplicación:
 > # Cafe Tales *(Lora Bold)*
 > Cada taza tiene su historia. *(Inter Regular)*
 
-La aplicación real (vistas Blade) usa Bootstrap 5 según la decisión técnica ya
-tomada para el esqueleto — esta tipografía de marca aplica a materiales de
-presentación (README, portada de sustentación, diapositivas), no reemplaza
-Bootstrap en el código salvo que se decida explícitamente lo contrario.
+**Actualización 2026-12-04 — ya aplicado al código real.** La aplicación
+usaba Bootstrap 5 sin personalizar; se decidió explícitamente aplicar la
+paleta y la tipografía de esta página al código (spec:
+`docs/superpowers/specs/2026-12-04-marca-aplicada-design.md`, plan:
+`docs/superpowers/plans/2026-12-04-marca-aplicada.md`). El mecanismo:
+`resources/css/marca.css` sobrescribe las variables CSS de Bootstrap 5.3 y
+algunas clases puntuales (`.btn-primary`, `.table-light` traen su color
+horneado dentro de la propia clase compilada, no leen la variable global),
+importado desde `resources/css/app.css`. Lora se carga por Google Fonts
+(CDN), con fallback a `Georgia, serif` si no hay internet. El navbar, la
+cabecera de sesión, el pie, y las pantallas de login/registro/inicio ya
+muestran "Cafe Tales" con esta paleta. **Excepción deliberada:** la factura
+impresa (`layouts/factura.blade.php`) usa su propia hoja de estilos
+(`resources/css/factura.css`, solo Bootstrap) para quedar visualmente
+neutra — ahí se mantiene "CaféSIGEV" como nombre técnico del documento.
+Detalle completo en `docs/bitacora-2026-12-04.md`, secciones 6 en adelante.
 
 ## Qué falta actualizar para que la marca quede consistente
 
-- [ ] Seed data (`DatosArranqueSeeder`, Task 10 del plan de implementación):
-      cambiar `razon_social`/`nombre_comercial` de "Cafés Tradición S.A.S." /
-      "Cafés Tradición" a los datos de "Relatos de Finca".
+- [x] Código real (Bootstrap/CSS): aplicado — ver actualización arriba.
+      El texto blanco sobre `accent` sigue sin usarse en ningún lado del
+      código (el hallazgo de contraste de esta página nunca se violó).
+- [x] `README.md` de este repo: ya presenta el proyecto como "Cafe Tales".
+- [x] Seed data (`DatosArranqueSeeder`): no aplica — el seeder no siembra
+      ninguna fila de `empresa` (el admin la registra desde el formulario
+      FAC en su primera sesión), así que no hay "Cafés Tradición" que
+      renombrar. Verificado por grep: ninguna vista ni seeder de este repo
+      menciona "Cafés Tradición".
 - [ ] `Cambio-Tecnologico.md` y `Reglas-Tecnicas.md` en `DevAI_nw`:
-      actualizar las menciones de "Cafés Tradición" si las hay.
-- [ ] `README.md` de este repo (Task 18 del plan): presentar el proyecto como
-      "Cafe Tales" en vez de solo "CaféSIGEV".
-- [ ] Si se aplican los tokens de color al código (Bootstrap/SCSS), usar
-      siempre texto oscuro sobre `accent` — nunca blanco (ver hallazgo arriba).
+      actualizar las menciones de "Cafés Tradición" si las hay (archivo
+      fuera de este repo, pendiente — no tocado en esta sesión).

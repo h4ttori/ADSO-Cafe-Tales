@@ -5,8 +5,11 @@
 Reconstrucción en Laravel 12 del proyecto de grado **CaféSIGEV** (Sistema de
 Gestión Empresarial de Ventas e Inventario) — la sigla técnica interna del
 sistema. "Cafe Tales" es el nombre con el que el proyecto se presenta hacia
-afuera (sustentación, portafolio, este repositorio); ver `docs/MARCA.md` para
-la identidad de marca completa (paleta, tono, tipografía).
+afuera (sustentación, portafolio, este repositorio), **y también la
+identidad visual ya aplicada en la aplicación** (navbar terracota, fondo
+crema, tipografía Lora, texto "Cafe Tales" en navbar/login/registro/inicio);
+ver `docs/MARCA.md` para la identidad de marca completa (paleta, tono,
+tipografía) y el detalle de qué queda y qué no de la sigla técnica original.
 
 La cafetería ficticia que el sistema administra en los datos semilla se llama
 **Relatos de Finca**.
@@ -18,9 +21,11 @@ para usarlos — ver [`CLAUDE.md`](CLAUDE.md).
 
 Módulos de negocio ya construidos sobre el esqueleto: Usuarios/Roles,
 Taxonomía (Categorías/Etiquetas), Fincas, Productos, Clientes, Inventario,
-Facturación (empresa + resoluciones DIAN) y Ventas (carrito, facturación,
-anulación con reversión de stock, listado y mis-compras) — cada uno con su
-spec en `docs/superpowers/specs/` y su plan en `docs/superpowers/plans/`.
+Facturación (empresa + resoluciones DIAN), Ventas (carrito, facturación,
+anulación con reversión de stock, listado y mis-compras) y Reportes
+(productos más vendidos, ventas por vendedor, ingresos por periodo, ventas
+vs. entradas) — cada uno con su spec en `docs/superpowers/specs/` y su plan
+en `docs/superpowers/plans/`.
 La documentación funcional original (pre-migración, Java/JSP) vive en
 `../DevAI_nw/APP-CafeSIGEV-Laravel/`.
 
@@ -84,6 +89,6 @@ en consecuencia.
 
 ## Qué NO está construido todavía
 
-Facturación (emisor/resoluciones DIAN), Ventas, Reportes, Opiniones,
-Insignias y Mensajería. Ver `CLAUDE.md` y `docs/superpowers/specs/` para el
-estado de cada módulo.
+Opiniones, Insignias y Mensajería — los diferenciadores propios del proyecto,
+no exigidos por el requerimiento original. Ver `CLAUDE.md` y
+`docs/superpowers/specs/` para el estado de cada módulo.

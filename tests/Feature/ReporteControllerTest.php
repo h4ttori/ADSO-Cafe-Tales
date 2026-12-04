@@ -218,15 +218,21 @@ it('ventas por vendedor agrupa por usuario y excluye anuladas', function () {
         'prefijo' => 'FVA', 'consecutivo' => 1,
         'subtotal' => 1, 'total_iva' => 0, 'total' => 100000,
     ]);
+    // Dos ventas confirmadas del vendedor — deben agregarse en una sola fila
     crearVentaConfirmada([
         'cliente_id' => $clienteId, 'usuario_id' => $vendedorId, 'resolucion_id' => $resoVendedorId,
         'prefijo' => 'FVB', 'consecutivo' => 1,
         'subtotal' => 1, 'total_iva' => 0, 'total' => 50000,
     ]);
-    // Venta anulada del vendedor — no debe sumar a su total
     crearVentaConfirmada([
         'cliente_id' => $clienteId, 'usuario_id' => $vendedorId, 'resolucion_id' => $resoVendedorId,
         'prefijo' => 'FVB', 'consecutivo' => 2,
+        'subtotal' => 1, 'total_iva' => 0, 'total' => 30000,
+    ]);
+    // Venta anulada del vendedor — no debe sumar a su total ni a su conteo
+    crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $vendedorId, 'resolucion_id' => $resoVendedorId,
+        'prefijo' => 'FVB', 'consecutivo' => 3,
         'subtotal' => 1, 'total_iva' => 0, 'total' => 999999,
         'estado' => 'anulada', 'motivo_anulacion' => 'test',
     ]);
@@ -234,5 +240,10 @@ it('ventas por vendedor agrupa por usuario y excluye anuladas', function () {
     $response = $this->get('/reportes/ventas-por-vendedor')->assertOk();
     $response->assertSee('Administrador del sistema');
     $response->assertSee('Vendedor Reporte Ventas');
+    // Vendedor: 2 ventas confirmadas (50.000 + 30.000) deben agregarse en una sola fila de 80.000
+    $response->assertSee('80.000');
+    $response->assertDontSee('50.000'); // no debe aparecer como fila separada sin agregar
+    $response->assertDontSee('30.000'); // no debe aparecer como fila separada sin agregar
     $response->assertDontSee('999999');
+    $response->assertDontSee('1.079.999'); // 80.000 + 999.999 — si la anulada se sumara por error
 });

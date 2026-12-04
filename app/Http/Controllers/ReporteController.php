@@ -57,6 +57,7 @@ class ReporteController extends Controller
 
         return view('reportes.ventas-por-vendedor', compact('filas', 'desde', 'hasta'));
     }
+
     public function ingresos(Request $request): View { abort(501); }
     public function ventasVsEntradas(Request $request): View { abort(501); }
 }

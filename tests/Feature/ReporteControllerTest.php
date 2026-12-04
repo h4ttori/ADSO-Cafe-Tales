@@ -194,3 +194,45 @@ it('productos más vendidos respeta el parámetro limite', function () {
     $response->assertSee('Café Límite A');
     $response->assertDontSee('Café Límite B');
 });
+
+// ── Ventas por vendedor ─────────────────────────────────
+it('vendedor sin RPT_VER recibe 403 en ventas-por-vendedor', function () {
+    loginComoVendedorSinRpt('vendedor.rpt.porvendedor@test.com');
+    $this->get('/reportes/ventas-por-vendedor')->assertForbidden();
+});
+
+it('ventas por vendedor agrupa por usuario y excluye anuladas', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $vendedorId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Vendedor Reporte Ventas', 'email' => 'vendedor.rpt.ventas@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+
+    $resoAdminId    = crearResolucionParaReporte($adminId, 'FVA');
+    $resoVendedorId = crearResolucionParaReporte($vendedorId, 'FVB');
+    $clienteId = crearClienteParaReporte();
+
+    crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $adminId, 'resolucion_id' => $resoAdminId,
+        'prefijo' => 'FVA', 'consecutivo' => 1,
+        'subtotal' => 1, 'total_iva' => 0, 'total' => 100000,
+    ]);
+    crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $vendedorId, 'resolucion_id' => $resoVendedorId,
+        'prefijo' => 'FVB', 'consecutivo' => 1,
+        'subtotal' => 1, 'total_iva' => 0, 'total' => 50000,
+    ]);
+    // Venta anulada del vendedor — no debe sumar a su total
+    crearVentaConfirmada([
+        'cliente_id' => $clienteId, 'usuario_id' => $vendedorId, 'resolucion_id' => $resoVendedorId,
+        'prefijo' => 'FVB', 'consecutivo' => 2,
+        'subtotal' => 1, 'total_iva' => 0, 'total' => 999999,
+        'estado' => 'anulada', 'motivo_anulacion' => 'test',
+    ]);
+
+    $response = $this->get('/reportes/ventas-por-vendedor')->assertOk();
+    $response->assertSee('Administrador del sistema');
+    $response->assertSee('Vendedor Reporte Ventas');
+    $response->assertDontSee('999999');
+});

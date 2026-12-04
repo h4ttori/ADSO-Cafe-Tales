@@ -38,7 +38,25 @@ class ReporteController extends Controller
         return view('reportes.mas-vendidos', compact('filas', 'desde', 'hasta', 'limite'));
     }
 
-    public function ventasPorVendedor(Request $request): View { abort(501); }
+    public function ventasPorVendedor(Request $request): View
+    {
+        $this->requierePermiso('RPT_VER');
+
+        $desde = $request->query('desde');
+        $hasta = $request->query('hasta');
+
+        $filas = DB::table('ventas as v')
+            ->join('usuarios as u', 'u.id', '=', 'v.usuario_id')
+            ->where('v.estado', 'confirmada')
+            ->when($desde, fn ($q) => $q->whereDate('v.fecha', '>=', $desde))
+            ->when($hasta, fn ($q) => $q->whereDate('v.fecha', '<=', $hasta))
+            ->selectRaw('u.nombre as etiqueta, COUNT(*) as numero_ventas, SUM(v.total) as monto')
+            ->groupBy('u.id', 'u.nombre')
+            ->orderByDesc('monto')
+            ->get();
+
+        return view('reportes.ventas-por-vendedor', compact('filas', 'desde', 'hasta'));
+    }
     public function ingresos(Request $request): View { abort(501); }
     public function ventasVsEntradas(Request $request): View { abort(501); }
 }

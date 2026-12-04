@@ -14,6 +14,7 @@ use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\RolPermisoController;
 use App\Http\Controllers\TipoEtiquetaController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\VentaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [LoginController::class, 'create'])->name('login')->middleware('guest');
@@ -75,6 +76,23 @@ Route::middleware(['auth', 'zona:personal'])->prefix('facturacion')->name('factu
     Route::get('resoluciones/crear', [FacturacionController::class, 'crearResolucion'])->name('resoluciones.crear');
     Route::post('resoluciones', [FacturacionController::class, 'guardarResolucion'])->name('resoluciones.guardar');
     Route::post('resoluciones/{resolucion}/estado', [FacturacionController::class, 'toggleEstadoResolucion'])->name('resoluciones.estado');
+});
+
+// VTA — Ventas (zona:personal)
+Route::middleware(['auth', 'zona:personal'])->group(function () {
+    Route::get('ventas/nueva', [VentaController::class, 'nueva'])->name('ventas.nueva');
+    Route::post('ventas/carrito/agregar', [VentaController::class, 'agregarAlCarrito'])->name('ventas.carrito.agregar');
+    Route::post('ventas/carrito/quitar', [VentaController::class, 'quitarDelCarrito'])->name('ventas.carrito.quitar');
+    Route::get('ventas/lotes/{producto}', [VentaController::class, 'lotesDeProducto'])->name('ventas.lotes');
+    Route::post('ventas/facturar', [VentaController::class, 'facturar'])->name('ventas.facturar');
+    Route::get('ventas', [VentaController::class, 'index'])->name('ventas.index');
+    Route::get('ventas/{venta}/factura', [VentaController::class, 'factura'])->name('ventas.factura');
+    Route::post('ventas/{venta}/anular', [VentaController::class, 'anular'])->name('ventas.anular');
+});
+
+// /mis-compras (zona:cliente)
+Route::middleware(['auth', 'zona:cliente'])->group(function () {
+    Route::get('mis-compras', [VentaController::class, 'misCompras'])->name('mis-compras.index');
 });
 
 Route::middleware(['auth', 'zona:cliente'])->group(function () {

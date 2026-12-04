@@ -3,5 +3,5 @@
 @section('titulo', 'Inicio')
 
 @section('contenido')
-    <h1>CaféSIGEV — esqueleto en pie.</h1>
+    <h1>Cafe Tales — esqueleto en pie.</h1>
 @endsection

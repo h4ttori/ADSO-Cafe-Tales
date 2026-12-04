@@ -2,13 +2,16 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <title>CaféSIGEV — Iniciar sesión</title>
+    <title>Cafe Tales — Iniciar sesión</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="d-flex align-items-center justify-content-center" style="min-height: 100vh;">
     <div class="card shadow-sm" style="width: 24rem;">
         <div class="card-body">
-            <h1 class="h4 card-title mb-3">CaféSIGEV</h1>
+            <h1 class="h4 card-title mb-3">Cafe Tales</h1>
 
             @if ($errors->any())
                 <div class="alert alert-danger">{{ $errors->first() }}</div>

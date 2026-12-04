@@ -163,7 +163,13 @@ it('productos más vendidos ordena por unidades y excluye ventas anuladas', func
 
     $response = $this->get('/reportes/mas-vendidos')->assertOk();
     $response->assertSeeInOrder(['Café A', 'Café B']);
-    $response->assertDontSee('99'); // unidades de la venta anulada no deben aparecer
+    // Si la venta anulada (99 unidades, subtotal 1) se sumara por error,
+    // Café A mostraría 101 unidades y $96.001 en vez de 2 y $96.000.
+    $html = $response->getContent();
+    expect($html)->toContain('>2<');
+    expect($html)->not->toContain('>101<');
+    $response->assertSee('96.000');
+    $response->assertDontSee('96.001');
 });
 
 it('productos más vendidos respeta el parámetro limite', function () {

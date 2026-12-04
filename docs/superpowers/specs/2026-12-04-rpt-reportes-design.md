@@ -170,3 +170,31 @@ vía `$this->seed()`, credenciales reales: `admin@cafesigev.com` /
   protege el hallazgo de esta sesión.
 - Fechas invertidas (`desde > hasta`): no explota, simplemente no hay filas —
   sin validación adicional, mismo criterio que `InventarioController`.
+
+---
+
+## Corrección post-implementación (2026-12-04)
+
+> Este documento ya fue aprobado e implementado; esta sección se **agrega**,
+> no reemplaza nada del cuerpo original — mismo criterio que una migración:
+> nunca se reabre lo aprobado. Detalle completo del porqué en
+> `docs/bitacora-2026-12-04.md`, sección 4.
+
+El reporte **#4 Ventas vs. entradas** no se implementó exactamente como
+describe la sección "Los 4 reportes" arriba. El texto original dice que las
+filas se combinan "sobre todos los productos activos... mostrando 0 donde no
+hubo movimiento de un lado". En la implementación real
+(`ReporteController::ventasVsEntradas`), el conjunto de `producto_id` no sale
+de `productos.estado = 'activo'`, sino de la **unión de las claves** de las
+dos consultas ya filtradas por fecha (`vendido` y `recibido`).
+
+Esto fue necesario porque el enfoque "todos los productos activos" contradice
+el propio test de rango de fechas de este documento: un producto activo sin
+movimientos en el rango seguiría apareciendo con ceros sin importar el
+filtro, lo que rompe la expectativa de que el reporte respete `desde`/`hasta`.
+
+**Efecto de comportamiento:** un producto luego desactivado pero con
+ventas/entradas históricas dentro del rango consultado sigue apareciendo
+(correcto para un reporte histórico); un producto activo sin ninguna
+actividad en el rango consultado ya no aparece con fila en cero. El filtro
+central del hallazgo (`tipo='entrada' AND motivo IS NULL`) no cambió.

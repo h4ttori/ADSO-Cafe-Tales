@@ -14,5 +14,6 @@
     </main>
 
     @include('partials.pie')
+    @stack('scripts')
 </body>
 </html>

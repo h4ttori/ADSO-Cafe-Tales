@@ -100,3 +100,32 @@ it('cliente no puede ver el catálogo de ventas (zona:personal)', function () {
 
     $this->get('/ventas/nueva')->assertForbidden();
 });
+
+it('vendedor puede ver los lotes de su propio producto', function () {
+    ['productoId' => $productoId] = crearProductoConLote();
+
+    $this->get("/ventas/lotes/{$productoId}")
+        ->assertOk()
+        ->assertSee('Elegir lote');
+});
+
+it('otro vendedor sin VTA_CONSULTAR_TODAS no puede ver lotes de producto ajeno', function () {
+    // producto owned by admin (from beforeEach)
+    ['productoId' => $productoId] = crearProductoConLote();
+
+    $this->post('/logout');
+
+    // Create a Vendedor — role 2 has VTA_REGISTRAR but NOT VTA_CONSULTAR_TODAS
+    DB::table('usuarios')->insert([
+        'nombre'        => 'Vendedor Lotes',
+        'email'         => 'vendedor.lotes@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.lotes@test.com', 'password' => 'Vendedor2026!']);
+
+    $this->get("/ventas/lotes/{$productoId}")
+        ->assertForbidden();
+});

@@ -2,6 +2,7 @@
 // app/Http/Controllers/VentaController.php
 namespace App\Http\Controllers;
 
+use App\Models\Categoria;
 use App\Models\Cliente;
 use App\Models\Lote;
 use App\Models\Producto;
@@ -9,7 +10,6 @@ use App\Models\Venta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class VentaController extends Controller
@@ -38,7 +38,7 @@ class VentaController extends Controller
             ])
             ->get();
 
-        $categorias = \App\Models\Categoria::orderBy('nombre')->get();
+        $categorias = Categoria::orderBy('nombre')->get();
         $clientes   = Cliente::orderBy('nombre')->get();
         $carrito    = session('carrito', []);
 

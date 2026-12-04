@@ -132,3 +132,20 @@ sistema (`Lora, Georgia, serif`) sin romper nada.
   (usa `bg-light`) tras el cambio de `--bs-light`.
 - Confirmar que `ventas/factura.blade.php` (layout aparte, sin navbar/menu)
   no se ve afectado visualmente por los cambios del shell.
+
+---
+
+## Adenda post-implementación Tarea 1 (2026-12-04)
+
+> Este documento ya fue aprobado; esta sección se **agrega**, no reemplaza
+> nada del cuerpo original.
+
+La revisión de calidad de la Tarea 1 encontró que `--bs-light-rgb` alimenta
+más utilidades de Bootstrap de las que esta spec consideró: además de
+`bg-light` (el único uso contemplado arriba), también `text-light`,
+`border-light`, `link-light`, `text-bg-light` y `focus-ring-light` leen esa
+misma variable. Ninguna vista del proyecto usa hoy esas otras utilidades
+(verificado por grep), así que no hay bug vigente — pero si una tarea futura
+agrega `text-light` o `border-light` a algún Blade, el texto/borde quedaría
+en el mismo tono crema que el fondo, prácticamente invisible. Documentado
+también como comentario en `resources/css/marca.css`.

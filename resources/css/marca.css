@@ -11,7 +11,17 @@
   --bs-link-color-rgb: 139, 79, 58;
   --bs-link-hover-color-rgb: 109, 61, 44;
   --bs-body-bg: #F2E8DC;
-  --bs-body-color: #2B211C;
+  --bs-body-color: #2B211C; /* override global — si algún componente Bootstrap
+     asume el body-color por defecto sobre blanco, revisar contraste caso
+     a caso al agregarlo (hoy funciona bien tanto en crema como en blanco) */
+  /* --bs-light y --bs-light-rgb deben ir sincronizados: Bootstrap usa
+     --bs-light directo en algunos lugares y --bs-light-rgb dentro de
+     rgba() en otros. OJO: esta variable alimenta más utilidades de las
+     que este archivo usa hoy (bg-light) — también text-light,
+     border-light, link-light, text-bg-light, etc. Ninguna vista del
+     proyecto usa esas otras hoy (verificado), pero si alguna futura
+     agrega text-light/border-light, revisar contraste: el texto
+     quedaría en color crema, casi invisible sobre fondos claros. */
   --bs-light: #F2E8DC;
   --bs-light-rgb: 242, 232, 220;
 }

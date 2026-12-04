@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Categoria;
 use App\Models\Cliente;
+use App\Models\Empresa;
 use App\Models\Lote;
 use App\Models\Producto;
 use App\Models\Venta;
@@ -225,7 +226,18 @@ class VentaController extends Controller
         return redirect()->route('ventas.factura', $ventaId);
     }
     public function index(Request $request): View { abort(501); }
-    public function factura(Venta $venta): View { abort(501); }
+
+    public function factura(Venta $venta): View
+    {
+        $this->requiereAlgunPermiso(['VTA_CONSULTAR_PROPIAS', 'VTA_CONSULTAR_TODAS', 'VTA_REIMPRIMIR']);
+        $this->autorizarPropietario($venta->usuario_id, 'VTA_CONSULTAR_TODAS');
+
+        $venta->load(['cliente', 'usuario', 'resolucion', 'detalles.producto']);
+        $empresa = Empresa::obtener();
+
+        return view('ventas.factura', compact('venta', 'empresa'));
+    }
+
     public function anular(Request $request, Venta $venta): RedirectResponse { abort(501); }
     public function misCompras(): View { abort(501); }
 }

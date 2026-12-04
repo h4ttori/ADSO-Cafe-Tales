@@ -233,3 +233,75 @@ it('facturar falla sin resolución activa del vendedor', function () {
     expect(session()->has('error'))->toBeTrue();
     expect(DB::table('ventas')->count())->toBe(0);
 });
+
+// ── factura() ─────────────────────────────────────────────
+it('vendedor puede ver la factura de una venta propia', function () {
+    $resoId = crearResolucionParaVendedor();
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'C',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '33333',
+        'estado'            => 'activo',
+    ]);
+
+    $ventaId = DB::table('ventas')->insertGetId([
+        'cliente_id'    => $clienteId,
+        'usuario_id'    => $adminId,
+        'resolucion_id' => $resoId,
+        'prefijo'       => 'FT',
+        'consecutivo'   => 1,
+        'fecha'         => now(),
+        'subtotal'      => 80672,
+        'total_iva'     => 15328,
+        'total'         => 96000,
+        'medio_pago'    => 'efectivo',
+        'estado'        => 'confirmada',
+    ]);
+
+    $this->get("/ventas/{$ventaId}/factura")
+        ->assertOk()
+        ->assertSee('FT-00001');
+});
+
+it('vendedor sin VTA_CONSULTAR_TODAS no puede ver factura ajena', function () {
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId = crearResolucionParaVendedor();
+
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'C',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '44444',
+        'estado'            => 'activo',
+    ]);
+
+    $ventaId = DB::table('ventas')->insertGetId([
+        'cliente_id'    => $clienteId,
+        'usuario_id'    => $adminId,
+        'resolucion_id' => $resoId,
+        'prefijo'       => 'FT',
+        'consecutivo'   => 1,
+        'fecha'         => now(),
+        'subtotal'      => 1,
+        'total_iva'     => 0,
+        'total'         => 1,
+        'medio_pago'    => 'efectivo',
+        'estado'        => 'confirmada',
+    ]);
+
+    $this->post('/logout');
+    DB::table('usuarios')->insert([
+        'nombre'        => 'Vendedor Factura',
+        'email'         => 'vendedor.factura@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.factura@test.com', 'password' => 'Vendedor2026!']);
+
+    $this->get("/ventas/{$ventaId}/factura")->assertForbidden();
+});

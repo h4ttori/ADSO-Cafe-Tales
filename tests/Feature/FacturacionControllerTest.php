@@ -68,3 +68,54 @@ it('vendedor sin permiso EMP_ADMINISTRAR ve 403', function () {
     $this->post('/login', ['email' => 'vendedor.test@cafetales.com', 'password' => 'Vendedor2026!']);
     $this->get('/facturacion/empresa')->assertForbidden();
 });
+
+// ── Resoluciones ──────────────────────────────────────────
+it('admin puede ver listado de resoluciones', function () {
+    $this->get('/facturacion/resoluciones')->assertOk()->assertSee('Resoluciones');
+});
+
+it('admin puede crear resolución válida', function () {
+    $vendedorId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+
+    $this->post('/facturacion/resoluciones', [
+        'numero'      => 'RES-001',
+        'prefijo'     => 'FT',
+        'rango_desde' => 1,
+        'rango_hasta' => 1000,
+        'fecha_desde' => '2026-01-01',
+        'fecha_hasta' => '2026-12-31',
+    ])->assertRedirect('/facturacion/resoluciones');
+
+    expect(DB::table('resoluciones_facturacion')
+        ->where('numero', 'RES-001')
+        ->where('vendedor_id', $vendedorId)
+        ->where('consecutivo_actual', 0)
+        ->exists()
+    )->toBeTrue();
+});
+
+it('no se puede crear resolución con rango_hasta menor que rango_desde', function () {
+    $this->post('/facturacion/resoluciones', [
+        'numero'      => 'RES-002',
+        'prefijo'     => 'FE',
+        'rango_desde' => 500,
+        'rango_hasta' => 100,
+        'fecha_desde' => '2026-01-01',
+        'fecha_hasta' => '2026-12-31',
+    ])->assertSessionHasErrors('rango_hasta');
+});
+
+it('admin puede activar/desactivar resolución', function () {
+    $id = DB::table('resoluciones_facturacion')->insertGetId([
+        'numero' => 'RES-TGL', 'vendedor_id' => DB::table('usuarios')
+            ->where('email', 'admin@cafesigev.com')->value('id'),
+        'prefijo' => 'FT', 'rango_desde' => 1, 'rango_hasta' => 100,
+        'consecutivo_actual' => 0, 'fecha_desde' => '2026-01-01',
+        'fecha_hasta' => '2026-12-31', 'estado' => 'activa',
+    ]);
+
+    $this->post("/facturacion/resoluciones/{$id}/estado")
+        ->assertRedirect('/facturacion/resoluciones');
+
+    expect(DB::table('resoluciones_facturacion')->find($id)->estado)->toBe('inactiva');
+});

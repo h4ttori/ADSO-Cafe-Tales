@@ -6,6 +6,7 @@ use App\Models\Empresa;
 use App\Models\Resolucion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class FacturacionController extends Controller
@@ -36,9 +37,54 @@ class FacturacionController extends Controller
         return redirect()->route('facturacion.empresa')->with('exito', 'Datos de empresa guardados.');
     }
 
-    // resoluciones — se completan en Tarea 3
-    public function resoluciones(): View { abort(501); }
-    public function crearResolucion(): View { abort(501); }
-    public function guardarResolucion(Request $request): RedirectResponse { abort(501); }
-    public function toggleEstadoResolucion(Request $request, Resolucion $resolucion): RedirectResponse { abort(501); }
+    public function resoluciones(): View
+    {
+        $this->requierePermiso('RES_ADMINISTRAR');
+        $resoluciones = Resolucion::where('vendedor_id', Auth::id())
+            ->orderByDesc('id')
+            ->get();
+        return view('facturacion.resoluciones.index', compact('resoluciones'));
+    }
+
+    public function crearResolucion(): View
+    {
+        $this->requierePermiso('RES_ADMINISTRAR');
+        return view('facturacion.resoluciones.crear');
+    }
+
+    public function guardarResolucion(Request $request): RedirectResponse
+    {
+        $this->requierePermiso('RES_ADMINISTRAR');
+
+        $datos = $request->validate([
+            'numero'      => ['required', 'string', 'max:50', 'unique:resoluciones_facturacion,numero'],
+            'prefijo'     => ['required', 'string', 'max:10'],
+            'rango_desde' => ['required', 'integer', 'min:1'],
+            'rango_hasta' => ['required', 'integer', 'min:1', 'gte:rango_desde'],
+            'fecha_desde' => ['required', 'date'],
+            'fecha_hasta' => ['required', 'date', 'after_or_equal:fecha_desde'],
+        ]);
+
+        Resolucion::create([
+            ...$datos,
+            'vendedor_id'        => Auth::id(),
+            'consecutivo_actual' => $datos['rango_desde'] - 1,
+            'estado'             => 'activa',
+        ]);
+
+        return redirect()->route('facturacion.resoluciones.index')
+            ->with('exito', 'Resolución creada.');
+    }
+
+    public function toggleEstadoResolucion(Request $request, Resolucion $resolucion): RedirectResponse
+    {
+        $this->requierePermiso('RES_ADMINISTRAR');
+        $this->autorizarPropietario($resolucion->vendedor_id, 'EMP_ADMINISTRAR');
+
+        $resolucion->estado = $resolucion->estado === 'activa' ? 'inactiva' : 'activa';
+        $resolucion->save();
+
+        return redirect()->route('facturacion.resoluciones.index')
+            ->with('exito', 'Estado de resolución actualizado.');
+    }
 }

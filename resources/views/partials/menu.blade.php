@@ -21,6 +21,13 @@
             @if (\App\Support\Autorizacion::tienePermiso('OPI_MODERAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ route('opiniones.moderacion') }}">Moderación de opiniones</a></li>
             @endif
+            @if (\App\Support\Autorizacion::tienePermiso('INS_SOLICITAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('insignia.solicitar') }}">Solicitar insignia</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ route('insignia.mi-solicitud') }}">Mi solicitud</a></li>
+            @endif
+            @if (\App\Support\Autorizacion::tienePermiso('INS_APROBAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('insignia.revisar') }}">Revisar solicitudes</a></li>
+            @endif
             @if (\App\Support\Autorizacion::tienePermiso('RPT_VER'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/reportes') }}">Reportes</a></li>
             @endif

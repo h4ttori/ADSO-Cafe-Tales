@@ -80,6 +80,10 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Dimensiona el emoji ☕ que se usa como contenido de respaldo cuando
+     el producto no tiene imagen (ver catalogo/index.blade.php y
+     catalogo/ficha.blade.php, Tareas 3-4) — no afecta nada cuando sí hay
+     una <img>, que llena el contenedor por su cuenta. */
   font-size: 2.5rem;
 }
 
@@ -91,8 +95,8 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
 
 .catalogo-size-badge {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: .625rem;
+  right: .625rem;
   background: rgba(43, 33, 28, .65);
   color: #FFFBF6;
   font-size: .7rem;
@@ -105,7 +109,7 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
 .catalogo-overlay-btn {
   position: absolute;
   left: 50%;
-  bottom: 14px;
+  bottom: .875rem;
   transform: translate(-50%, 10px);
   background: #FFFBF6;
   color: #2B211C;
@@ -120,7 +124,13 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
   text-decoration: none;
 }
 
-.catalogo-img-wrap:hover .catalogo-overlay-btn {
+/* :focus-within además de :hover — sin esto, un usuario de teclado que
+   tabula hasta este enlace lo encontraría invisible (opacity:0). El
+   enlace "Ver detalle" de la tarjeta sigue siendo el acceso principal
+   (ver spec), este botón flotante es un acceso adicional, no el único,
+   pero igual debe ser alcanzable por teclado. */
+.catalogo-img-wrap:hover .catalogo-overlay-btn,
+.catalogo-img-wrap:focus-within .catalogo-overlay-btn {
   opacity: 1;
   transform: translate(-50%, 0);
 }

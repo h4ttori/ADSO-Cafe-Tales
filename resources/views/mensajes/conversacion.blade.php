@@ -25,8 +25,8 @@
 
     <form method="POST" action="{{ $accionEnviar }}">
         @csrf
-        @if($hiloUsuarioId !== null)
-            <input type="hidden" name="hilo_usuario_id" value="{{ $hiloUsuarioId }}">
+        @if($hiloUsuarioIdParaForm !== null)
+            <input type="hidden" name="hilo_usuario_id" value="{{ $hiloUsuarioIdParaForm }}">
         @endif
         <div class="mb-2">
             <textarea name="contenido" class="form-control" rows="3" maxlength="1000" required placeholder="Escribe tu mensaje..."></textarea>

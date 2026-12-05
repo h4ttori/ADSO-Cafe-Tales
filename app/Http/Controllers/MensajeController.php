@@ -66,14 +66,18 @@ class MensajeController extends Controller
             ->where('leido', false)
             ->update(['leido' => true]);
 
-        $mensajes = Mensaje::where('hilo_usuario_id', $hiloUsuarioId)
+        $mensajes = Mensaje::with('remitente')
+            ->where('hilo_usuario_id', $hiloUsuarioId)
             ->orderBy('fecha')
             ->get();
 
         return view('mensajes.conversacion', [
             'mensajes' => $mensajes,
             'accionEnviar' => route('mensajes.enviar'),
-            'hiloUsuarioId' => null, // el cliente nunca manda hilo_usuario_id en el form
+            // El cliente nunca manda hilo_usuario_id en el form (siempre es
+            // su propio id en el servidor) — por eso este campo, el que la
+            // VISTA usa para decidir si pinta el input oculto, va en null.
+            'hiloUsuarioIdParaForm' => null,
         ]);
     }
 

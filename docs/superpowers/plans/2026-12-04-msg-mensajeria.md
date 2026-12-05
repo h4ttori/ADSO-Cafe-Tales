@@ -938,3 +938,29 @@ apunta a alguien que no es Cliente"), y un comentario en el código
 documentando que la bifurcación `MSG_ESCRIBIR`/`MSG_ATENDER` asume que
 ningún rol tiene ambos permisos a la vez (cierto hoy por la semilla,
 pero no garantizado por el tipo).
+
+## Corrección post-aprobación — 2026-12-04 (durante revisión de calidad de Tarea 3)
+
+Dos hallazgos de la revisión de calidad de la Tarea 3:
+
+1. **N+1 en `miConversacion()`**: el `Mensaje::where(...)->get()` no
+   traía `with('remitente')`, y la vista accede a
+   `$mensaje->remitente->nombre` por cada mensaje del hilo — una
+   consulta extra por mensaje. Corregido agregando
+   `Mensaje::with('remitente')->where(...)`. **La Tarea 4
+   (`bandeja()`/`conversacion()`) debe seguir el mismo criterio**: si su
+   implementación llega a iterar mensajes accediendo a relaciones,
+   usar `with(...)` desde el inicio, no como un parche posterior.
+
+2. **Colisión de nombres**: la variable local `$hiloUsuarioId` (de qué
+   hilo se trata) y la clave que se le pasaba a la vista con el mismo
+   nombre (si el formulario debe llevar el campo oculto) significaban
+   cosas distintas, lo que invitaba a un error al cablear la Tarea 4 por
+   la misma vista. Corregido: la clave de la vista se renombró a
+   **`hiloUsuarioIdParaForm`** en `miConversacion()` y en
+   `conversacion.blade.php`. **La Tarea 4 debe construir la vista con
+   `'hiloUsuarioIdParaForm' => $usuario->id`, no `'hiloUsuarioId' =>
+   $usuario->id`** como queda escrito más abajo en su Paso 3 original —
+   y la referencia `@if($hiloUsuarioId !== null)` en el snippet de vista
+   de la Tarea 4 ya no aplica, porque la vista real usa
+   `$hiloUsuarioIdParaForm`.

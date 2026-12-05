@@ -8,6 +8,7 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\EtiquetaController;
 use App\Http\Controllers\FincaController;
 use App\Http\Controllers\FacturacionController;
+use App\Http\Controllers\InsigniaController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\LoteController;
 use App\Http\Controllers\OpinionController;
@@ -118,6 +119,15 @@ Route::middleware(['auth', 'zona:cliente'])->group(function () {
     Route::post('opiniones/{opinion}/desactivar', [OpinionController::class, 'desactivar'])->name('opiniones.desactivar');
     Route::post('opiniones/{opinion}/reactivar', [OpinionController::class, 'reactivar'])->name('opiniones.reactivar');
     Route::get('opiniones/moderacion', [OpinionController::class, 'moderacion'])->name('opiniones.moderacion');
+});
+
+// INS — Insignias (zona:cliente)
+Route::middleware(['auth', 'zona:cliente'])->group(function () {
+    Route::get('insignia/solicitar', [InsigniaController::class, 'solicitar'])->name('insignia.solicitar');
+    Route::post('insignia/solicitar', [InsigniaController::class, 'enviar'])->name('insignia.enviar');
+    Route::get('mi-solicitud', [InsigniaController::class, 'miSolicitud'])->name('insignia.mi-solicitud');
+    Route::get('insignia/revisar', [InsigniaController::class, 'revisar'])->name('insignia.revisar');
+    Route::post('insignia/{solicitud}/resolver', [InsigniaController::class, 'resolver'])->name('insignia.resolver');
 });
 
 Route::middleware(['auth', 'zona:cliente'])->group(function () {

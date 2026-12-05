@@ -513,7 +513,7 @@ it('no se puede anular una venta ya anulada', function () {
 it('cliente autenticado puede ver sus compras', function () {
     $this->post('/logout');
 
-    DB::table('usuarios')->insert([
+    $usuarioId = DB::table('usuarios')->insertGetId([
         'nombre'        => 'Cliente Compras',
         'email'         => 'cliente.compras@test.com',
         'password_hash' => bcrypt('Cliente2026!'),
@@ -523,7 +523,7 @@ it('cliente autenticado puede ver sus compras', function () {
     ]);
     $this->post('/login', ['email' => 'cliente.compras@test.com', 'password' => 'Cliente2026!']);
 
-    // Create matching clientes row
+    // Vinculado por usuario_id (la FK real), no por email coincidente.
     $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
     $clienteId = DB::table('clientes')->insertGetId([
         'nombre'            => 'Cliente Compras',
@@ -531,6 +531,7 @@ it('cliente autenticado puede ver sus compras', function () {
         'documento'         => '11112',
         'email'             => 'cliente.compras@test.com',
         'estado'            => 'activo',
+        'usuario_id'        => $usuarioId,
     ]);
 
     // Create a venta for this client using admin's FT resolution
@@ -553,6 +554,53 @@ it('cliente autenticado puede ver sus compras', function () {
 
     $response = $this->get('/mis-compras')->assertOk()->assertSee('Mis compras');
     $response->assertSee('FT-00001');  // venta number visible in the card
+});
+
+it('cliente ve sus compras aunque el email de su perfil de cliente no coincida con el de login', function () {
+    $this->post('/logout');
+
+    $usuarioId = DB::table('usuarios')->insertGetId([
+        'nombre'        => 'Cliente Email Distinto',
+        'email'         => 'login.distinto@test.com',
+        'password_hash' => bcrypt('Cliente2026!'),
+        'rol_id'        => 3,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'login.distinto@test.com', 'password' => 'Cliente2026!']);
+
+    // El email del perfil de clientes es libre y no coincide con el de login
+    // — solo usuario_id los vincula. Antes del fix, esto dejaba "Mis compras"
+    // vacío aunque el cliente sí tuviera compras reales.
+    $ccId = DB::table('tipos_documento')->where('codigo', 'CC')->value('id');
+    $clienteId = DB::table('clientes')->insertGetId([
+        'nombre'            => 'Cliente Email Distinto',
+        'tipo_documento_id' => $ccId,
+        'documento'         => '11113',
+        'email'             => 'otro.correo.notificacion@test.com',
+        'estado'            => 'activo',
+        'usuario_id'        => $usuarioId,
+    ]);
+
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $resoId  = crearResolucionParaVendedor();
+    DB::table('ventas')->insert([
+        'cliente_id'       => $clienteId,
+        'usuario_id'       => $adminId,
+        'resolucion_id'    => $resoId,
+        'prefijo'          => 'FT',
+        'consecutivo'      => 1,
+        'fecha'            => now(),
+        'subtotal'         => 1,
+        'total_iva'        => 0,
+        'total'            => 1,
+        'medio_pago'       => 'efectivo',
+        'estado'           => 'confirmada',
+        'motivo_anulacion' => null,
+    ]);
+
+    $response = $this->get('/mis-compras')->assertOk();
+    $response->assertSee('FT-00001');
 });
 
 it('administrador también puede acceder a /mis-compras (zona:cliente lo permite)', function () {

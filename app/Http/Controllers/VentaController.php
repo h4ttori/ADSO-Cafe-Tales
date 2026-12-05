@@ -295,8 +295,12 @@ class VentaController extends Controller
     }
     public function misCompras(): View
     {
+        // Por usuario_id (FK real a usuarios.id), no por email: clientes.email
+        // es un campo libre y editable desde el perfil, independiente del
+        // correo de login — comparar por email deja "Mis compras" vacío en
+        // cuanto los dos difieren. Mismo criterio que PerfilClienteController.
         $clienteId = DB::table('clientes')
-            ->where('email', Auth::user()->email)
+            ->where('usuario_id', Auth::id())
             ->value('id');
 
         $ventas = Venta::with(['detalles.producto'])

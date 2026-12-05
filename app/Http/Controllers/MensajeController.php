@@ -12,8 +12,6 @@ use Illuminate\View\View;
 
 class MensajeController extends Controller
 {
-    private const ROL_CLIENTE = 3;
-
     public function enviar(Request $request): RedirectResponse
     {
         $this->requiereAlgunPermiso(['MSG_ESCRIBIR', 'MSG_ATENDER']);
@@ -26,6 +24,10 @@ class MensajeController extends Controller
             return back()->withErrors(['contenido' => 'El mensaje no puede estar vacío.'])->withInput();
         }
 
+        // La semilla de roles/permisos no le da MSG_ESCRIBIR y MSG_ATENDER
+        // a la vez a ningún rol, así que esta rama es excluyente en la
+        // práctica. Si algún día un rol tuviera ambos, aquí se tratará
+        // siempre como Cliente — revisar esta función si eso cambia.
         if (Autorizacion::tienePermiso('MSG_ESCRIBIR')) {
             Mensaje::create([
                 'remitente_id' => Auth::id(),
@@ -38,7 +40,9 @@ class MensajeController extends Controller
         }
 
         $hiloUsuarioId = (int) $request->input('hilo_usuario_id');
-        $cliente = Usuario::where('id', $hiloUsuarioId)->where('rol_id', self::ROL_CLIENTE)->first();
+        $cliente = Usuario::where('id', $hiloUsuarioId)
+            ->whereHas('rol', fn ($query) => $query->where('nombre', 'Cliente'))
+            ->first();
         abort_if($cliente === null, 422, 'El destinatario debe ser un cliente existente.');
 
         Mensaje::create([

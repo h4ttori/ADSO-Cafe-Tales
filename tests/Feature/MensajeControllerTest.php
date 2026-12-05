@@ -79,6 +79,16 @@ it('comerciante responde a un cliente existente y queda dirigido a ese cliente',
     expect($mensaje->destinatario_id)->toBe($clienteId);
 });
 
+it('comerciante que envía sin hilo_usuario_id recibe 422 y no inserta nada', function () {
+    loginComoVendedorMensaje();
+
+    $this->post(route('mensajes.enviar'), [
+        'contenido' => 'Olvidé indicar a quién le respondo.',
+    ])->assertStatus(422);
+
+    expect(DB::table('mensajes')->count())->toBe(0);
+});
+
 it('comerciante que intenta responder a otro comerciante recibe 422 y no inserta nada', function () {
     loginComoClienteMensaje();
     $this->post('/logout');

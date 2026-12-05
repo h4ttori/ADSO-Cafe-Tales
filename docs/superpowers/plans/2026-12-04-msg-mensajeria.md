@@ -913,3 +913,28 @@ Corregido manualmente: la implementación quedó en
 se corrigió a `toBe(1)`, con un comentario explícito de por qué el
 mensaje propio no cuenta. Si se reimplementa esta tarea desde cero,
 usar el test corregido, no el original de más arriba.
+
+## Corrección post-aprobación — 2026-12-04 (durante revisión de calidad de Tarea 2)
+
+La revisión de calidad de la Tarea 2 encontró que `enviar()` usaba
+`private const ROL_CLIENTE = 3` y `Usuario::where('rol_id', self::ROL_CLIENTE)`
+para validar "es un usuario con rol Cliente" — un número mágico que
+duplica conocimiento que el resto del proyecto resuelve por **nombre**
+de rol (`Rol::where('nombre', 'Cliente')`, ya usado en
+`Auth/RegistroController.php`), no por id.
+
+Corregido: se agregó `Usuario::esCliente(): bool` (consulta
+`$this->rol->nombre === 'Cliente'`) en `app/Models/Usuario.php`, y
+`enviar()` ahora usa
+`Usuario::where('id', $id)->whereHas('rol', fn ($q) => $q->where('nombre', 'Cliente'))->first()`
+en vez del id numérico. **La Tarea 4 (`conversacion(Usuario $usuario)`)
+debe usar `$usuario->esCliente()` para el chequeo "404 si no es
+Cliente", no `$usuario->rol_id !== self::ROL_CLIENTE` como queda escrito
+más abajo en el Paso 3 original de esa tarea.**
+
+También se agregó un test para el caso "comerciante envía sin
+`hilo_usuario_id`" (antes solo se probaba "con un `hilo_usuario_id` que
+apunta a alguien que no es Cliente"), y un comentario en el código
+documentando que la bifurcación `MSG_ESCRIBIR`/`MSG_ATENDER` asume que
+ningún rol tiene ambos permisos a la vez (cierto hoy por la semilla,
+pero no garantizado por el tipo).

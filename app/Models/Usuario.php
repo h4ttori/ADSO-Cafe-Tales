@@ -27,4 +27,9 @@ class Usuario extends Authenticatable implements AuthenticatableContract
     {
         return $this->rol->permisos()->pluck('codigo')->all();
     }
+
+    public function esCliente(): bool
+    {
+        return $this->rol->nombre === 'Cliente';
+    }
 }

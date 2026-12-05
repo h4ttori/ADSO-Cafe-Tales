@@ -99,3 +99,26 @@ it('vendedor sin INS_SOLICITAR recibe 403 al intentar solicitar', function () {
 
     $this->get(route('insignia.solicitar'))->assertForbidden();
 });
+
+it('mi-solicitud muestra el historial completo del usuario autenticado', function () {
+    $clienteId = loginComoClienteInsignia();
+    $otroId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Otro Cliente', 'email' => 'otro.mi-solicitud@test.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+
+    crearSolicitudInsignia($clienteId, [
+        'motivo' => 'Mi propia solicitud rechazada hace tiempo.',
+        'estado' => 'rechazada',
+        'revisado_por' => DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id'),
+        'fecha_resolucion' => now(),
+        'observacion' => 'Experiencia insuficiente.',
+    ]);
+    crearSolicitudInsignia($otroId, ['motivo' => 'Solicitud de otro cliente, no debe aparecer.']);
+
+    $response = $this->get(route('insignia.mi-solicitud'))->assertOk();
+    $response->assertSee('Mi propia solicitud rechazada hace tiempo.');
+    $response->assertSee('Experiencia insuficiente.');
+    $response->assertDontSee('Solicitud de otro cliente, no debe aparecer.');
+});

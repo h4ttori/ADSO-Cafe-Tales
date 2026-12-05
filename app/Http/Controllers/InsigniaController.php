@@ -72,7 +72,17 @@ class InsigniaController extends Controller
         return $tieneInsignia || $tienePendiente;
     }
 
-    public function miSolicitud(): View { abort(501); }
+    public function miSolicitud(): View
+    {
+        $this->requierePermiso('INS_SOLICITAR');
+
+        $solicitudes = SolicitudInsignia::where('usuario_id', Auth::id())
+            ->orderByDesc('fecha_solicitud')
+            ->get();
+
+        return view('insignia.mi-solicitud', compact('solicitudes'));
+    }
+
     public function revisar(): View { abort(501); }
     public function resolver(Request $request, SolicitudInsignia $solicitud): RedirectResponse { abort(501); }
 }

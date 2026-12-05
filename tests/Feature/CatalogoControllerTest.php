@@ -174,3 +174,42 @@ it('la ficha carga las etiquetas del producto', function () {
     $response->assertOk();
     expect($response->viewData('producto')->etiquetas->pluck('nombre')->all())->toBe(['Tueste medio']);
 });
+
+it('el listado muestra la imagen del producto desde el disco r2 cuando existe', function () {
+    $producto = crearProductoParaCatalogo(['imagen' => 'productos/catalogo-test.jpg']);
+    $urlEsperada = \Illuminate\Support\Facades\Storage::disk('r2')->url('productos/catalogo-test.jpg');
+
+    $response = $this->get('/catalogo')->assertOk();
+    $response->assertSee($urlEsperada, false);
+});
+
+it('el listado muestra el fallback ☕ cuando el producto no tiene imagen', function () {
+    crearProductoParaCatalogo(['imagen' => null]);
+
+    $response = $this->get('/catalogo')->assertOk();
+    $response->assertSee('☕', false);
+});
+
+it('el listado muestra la unidad de medida junto al precio', function () {
+    crearProductoParaCatalogo(['unidad_medida' => 'BOLSA']);
+
+    $this->get('/catalogo')->assertOk()->assertSee('/ BOLSA', false);
+});
+
+it('el listado muestra las etiquetas del producto como tags', function () {
+    $producto = crearProductoParaCatalogo();
+    $tipoId = DB::table('tipos_etiqueta')->where('nombre', 'Proceso')->value('id');
+    $etiquetaId = DB::table('etiquetas')->insertGetId([
+        'tipo_etiqueta_id' => $tipoId, 'nombre' => 'Lavado', 'estado' => 'activo',
+    ]);
+    DB::table('producto_etiquetas')->insert(['producto_id' => $producto->id, 'etiqueta_id' => $etiquetaId]);
+
+    $this->get('/catalogo')->assertOk()->assertSee('Lavado');
+});
+
+it('el listado no muestra la fila de tags cuando el producto no tiene etiquetas', function () {
+    crearProductoParaCatalogo();
+
+    $response = $this->get('/catalogo')->assertOk();
+    $response->assertDontSee('catalogo-tag-row', false);
+});

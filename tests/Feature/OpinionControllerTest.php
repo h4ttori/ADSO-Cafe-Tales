@@ -219,3 +219,33 @@ it('admin con OPI_MODERAR puede desactivar cualquier opinión', function () {
     $this->post(route('opiniones.desactivar', $opinionId))->assertRedirect();
     expect(DB::table('opiniones')->find($opinionId)->estado)->toBe('inactivo');
 });
+
+it('desactivar una opinión ya inactiva es idempotente', function () {
+    $clienteId = loginComoClienteOpinion();
+    $producto  = crearProductoParaOpinion();
+
+    $opinionId = DB::table('opiniones')->insertGetId([
+        'producto_id' => $producto->id, 'usuario_id' => $clienteId,
+        'calificacion' => 4, 'comentario' => 'Opinión ya desactivada.',
+        'fecha' => now(), 'estado' => 'inactivo',
+    ]);
+
+    $this->post(route('opiniones.desactivar', $opinionId))->assertRedirect();
+
+    expect(DB::table('opiniones')->find($opinionId)->estado)->toBe('inactivo');
+});
+
+it('mis opiniones no muestra el botón Desactivar para una opinión ya inactiva', function () {
+    $clienteId = loginComoClienteOpinion();
+    $producto  = crearProductoParaOpinion();
+
+    DB::table('opiniones')->insert([
+        'producto_id' => $producto->id, 'usuario_id' => $clienteId,
+        'calificacion' => 2, 'comentario' => 'Opinión inactiva en mis opiniones.',
+        'fecha' => now(), 'estado' => 'inactivo',
+    ]);
+
+    $this->get(route('opiniones.mias'))
+        ->assertOk()
+        ->assertDontSee('Desactivar');
+});

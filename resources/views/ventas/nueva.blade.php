@@ -59,7 +59,7 @@
                 <div class="col">
                     <div class="card h-100 {{ $enCarrito ? 'border-success border-2' : '' }}">
                         @if($producto->imagen)
-                            <img src="{{ asset('storage/' . $producto->imagen) }}"
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('r2')->url($producto->imagen) }}"
                                  class="card-img-top" style="height:120px;object-fit:cover"
                                  alt="{{ $producto->nombre }}">
                         @else

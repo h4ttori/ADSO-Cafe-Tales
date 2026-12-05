@@ -48,6 +48,16 @@ it('vendedor puede ver el catálogo de ventas', function () {
     $this->get('/ventas/nueva')->assertOk()->assertSee('Registrar venta');
 });
 
+it('el catálogo de ventas muestra la imagen del producto desde el disco r2, no desde storage local', function () {
+    crearProductoConLote(['imagen' => 'productos/cafe-test.jpg']);
+
+    $urlEsperada = \Illuminate\Support\Facades\Storage::disk('r2')->url('productos/cafe-test.jpg');
+
+    $response = $this->get('/ventas/nueva')->assertOk();
+    $response->assertSee($urlEsperada, false);
+    $response->assertDontSee(asset('storage/productos/cafe-test.jpg'), false);
+});
+
 it('vendedor puede agregar producto al carrito', function () {
     ['loteId' => $loteId] = crearProductoConLote();
 

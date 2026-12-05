@@ -11,6 +11,7 @@ use App\Http\Controllers\FacturacionController;
 use App\Http\Controllers\InsigniaController;
 use App\Http\Controllers\InventarioController;
 use App\Http\Controllers\LoteController;
+use App\Http\Controllers\MensajeController;
 use App\Http\Controllers\OpinionController;
 use App\Http\Controllers\PerfilClienteController;
 use App\Http\Controllers\ProductoController;
@@ -128,6 +129,14 @@ Route::middleware(['auth', 'zona:cliente'])->group(function () {
     Route::get('mi-solicitud', [InsigniaController::class, 'miSolicitud'])->name('insignia.mi-solicitud');
     Route::get('insignia/revisar', [InsigniaController::class, 'revisar'])->name('insignia.revisar');
     Route::post('insignia/{solicitud}/resolver', [InsigniaController::class, 'resolver'])->name('insignia.resolver');
+});
+
+// MSG — Mensajería (zona:cliente)
+Route::middleware(['auth', 'zona:cliente'])->group(function () {
+    Route::get('mensajes', [MensajeController::class, 'bandeja'])->name('mensajes.bandeja');
+    Route::get('mi-conversacion', [MensajeController::class, 'miConversacion'])->name('mensajes.mi-conversacion');
+    Route::get('mensajes/{usuario}', [MensajeController::class, 'conversacion'])->name('mensajes.conversacion');
+    Route::post('mensajes/enviar', [MensajeController::class, 'enviar'])->name('mensajes.enviar');
 });
 
 Route::middleware(['auth', 'zona:cliente'])->group(function () {

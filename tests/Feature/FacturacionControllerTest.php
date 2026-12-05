@@ -161,7 +161,7 @@ it('vendedor no puede cambiar estado de resolución de otro vendedor', function 
         ->assertForbidden();
 });
 
-it('vendedor sin RES_ADMINISTRAR recibe 403 sobre una resolución inexistente, no 404', function () {
+it('vendedor sin RES_ADMINISTRAR recibe 403 (del guard externo) sobre una resolución inexistente, no 404', function () {
     $this->post('/logout');
 
     DB::table('usuarios')->insert([
@@ -173,6 +173,29 @@ it('vendedor sin RES_ADMINISTRAR recibe 403 sobre una resolución inexistente, n
         'created_at'    => now(),
     ]);
     $this->post('/login', ['email' => 'vendedor.sinpermiso@test.com', 'password' => 'Vendedor2026!']);
+
+    $this->post('/facturacion/resoluciones/999999/estado')->assertForbidden();
+});
+
+it('vendedor con RES_ADMINISTRAR pero sin EMP_ADMINISTRAR recibe 403 (de resolverPropietario) sobre una resolución inexistente, no 404', function () {
+    $this->post('/logout');
+
+    // Mismo truco que "vendedor no puede cambiar estado de resolución de
+    // otro vendedor": otorgar RES_ADMINISTRAR al rol Vendedor para que pase
+    // el guard externo y la petición llegue hasta resolverPropietario(),
+    // que es la rama que esta prueba necesita ejercitar.
+    $permisoId = DB::table('permisos')->where('codigo', 'RES_ADMINISTRAR')->value('id');
+    DB::table('rol_permisos')->insert(['rol_id' => 2, 'permiso_id' => $permisoId]);
+
+    DB::table('usuarios')->insert([
+        'nombre'        => 'Vendedor Con RES_ADMINISTRAR',
+        'email'         => 'vendedor.resadmin@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.resadmin@test.com', 'password' => 'Vendedor2026!']);
 
     $this->post('/facturacion/resoluciones/999999/estado')->assertForbidden();
 });

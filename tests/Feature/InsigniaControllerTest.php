@@ -165,3 +165,98 @@ it('mi-solicitud con solicitud rechazada muestra "Solicitar de nuevo"', function
         ->assertOk()
         ->assertSee('Solicitar de nuevo');
 });
+
+it('revisar requiere INS_APROBAR', function () {
+    loginComoClienteInsignia();
+
+    $this->get(route('insignia.revisar'))->assertForbidden();
+});
+
+it('admin ve en revisar solo las solicitudes pendientes', function () {
+    $clienteId = loginComoClienteInsignia();
+    crearSolicitudInsignia($clienteId, ['motivo' => 'Solicitud pendiente visible en la bandeja.']);
+    crearSolicitudInsignia($clienteId, [
+        'motivo' => 'Solicitud ya resuelta, no debe aparecer en la bandeja.',
+        'estado' => 'aprobada',
+        'revisado_por' => DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id'),
+        'fecha_resolucion' => now(),
+    ]);
+
+    $this->post('/logout');
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $response = $this->get(route('insignia.revisar'))->assertOk();
+    $response->assertSee('Solicitud pendiente visible en la bandeja.');
+    $response->assertDontSee('Solicitud ya resuelta, no debe aparecer en la bandeja.');
+});
+
+it('resolver con accion=aprobar aprueba la solicitud y marca insignia_barista', function () {
+    $clienteId = loginComoClienteInsignia();
+    $solicitudId = crearSolicitudInsignia($clienteId);
+
+    $this->post('/logout');
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $this->post(route('insignia.resolver', $solicitudId), [
+        'accion' => 'aprobar',
+        'observacion' => 'Experiencia verificada.',
+    ])->assertRedirect(route('insignia.revisar'));
+
+    $solicitud = DB::table('solicitudes_insignia')->find($solicitudId);
+    expect($solicitud->estado)->toBe('aprobada');
+    expect($solicitud->revisado_por)->not->toBeNull();
+    expect($solicitud->fecha_resolucion)->not->toBeNull();
+    expect(DB::table('usuarios')->find($clienteId)->insignia_barista)->toBe(1);
+});
+
+it('resolver con accion=rechazar rechaza la solicitud sin tocar insignia_barista', function () {
+    $clienteId = loginComoClienteInsignia();
+    $solicitudId = crearSolicitudInsignia($clienteId);
+
+    $this->post('/logout');
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $this->post(route('insignia.resolver', $solicitudId), [
+        'accion' => 'rechazar',
+        'observacion' => 'Experiencia insuficiente.',
+    ])->assertRedirect(route('insignia.revisar'));
+
+    $solicitud = DB::table('solicitudes_insignia')->find($solicitudId);
+    expect($solicitud->estado)->toBe('rechazada');
+    expect($solicitud->observacion)->toBe('Experiencia insuficiente.');
+    expect(DB::table('usuarios')->find($clienteId)->insignia_barista)->toBe(0);
+});
+
+it('resolver una solicitud ya resuelta da 422 sin cambiar nada', function () {
+    $clienteId = loginComoClienteInsignia();
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $solicitudId = crearSolicitudInsignia($clienteId, [
+        'estado' => 'aprobada',
+        'revisado_por' => $adminId,
+        'fecha_resolucion' => now(),
+    ]);
+    DB::table('usuarios')->where('id', $clienteId)->update(['insignia_barista' => true]);
+
+    $this->post('/logout');
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $this->post(route('insignia.resolver', $solicitudId), [
+        'accion' => 'rechazar',
+        'observacion' => 'Intento de resolver dos veces.',
+    ])->assertStatus(422);
+
+    expect(DB::table('solicitudes_insignia')->find($solicitudId)->estado)->toBe('aprobada');
+    expect(DB::table('usuarios')->find($clienteId)->insignia_barista)->toBe(1);
+});
+
+it('cliente sin INS_APROBAR no puede resolver solicitudes', function () {
+    $clienteId = loginComoClienteInsignia();
+    $solicitudId = crearSolicitudInsignia($clienteId);
+
+    $this->post('/logout');
+    loginComoClienteInsignia('intruso.insignia@test.com');
+
+    $this->post(route('insignia.resolver', $solicitudId), [
+        'accion' => 'aprobar',
+    ])->assertForbidden();
+});

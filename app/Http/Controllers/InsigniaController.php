@@ -83,6 +83,46 @@ class InsigniaController extends Controller
         return view('insignia.mi-solicitud', compact('solicitudes'));
     }
 
-    public function revisar(): View { abort(501); }
-    public function resolver(Request $request, SolicitudInsignia $solicitud): RedirectResponse { abort(501); }
+    public function revisar(): View
+    {
+        $this->requierePermiso('INS_APROBAR');
+
+        $solicitudes = SolicitudInsignia::with('usuario')
+            ->where('estado', 'pendiente')
+            ->orderBy('fecha_solicitud')
+            ->get();
+
+        return view('insignia.revisar', compact('solicitudes'));
+    }
+
+    public function resolver(Request $request, SolicitudInsignia $solicitud): RedirectResponse
+    {
+        $this->requierePermiso('INS_APROBAR');
+
+        $datos = $request->validate([
+            'accion' => ['required', 'in:aprobar,rechazar'],
+            'observacion' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $nuevoEstado = $datos['accion'] === 'aprobar' ? 'aprobada' : 'rechazada';
+
+        DB::transaction(function () use ($solicitud, $nuevoEstado, $datos) {
+            $filasActualizadas = SolicitudInsignia::where('id', $solicitud->id)
+                ->where('estado', 'pendiente')
+                ->update([
+                    'estado' => $nuevoEstado,
+                    'revisado_por' => Auth::id(),
+                    'fecha_resolucion' => now(),
+                    'observacion' => $datos['observacion'] ?? null,
+                ]);
+
+            abort_if($filasActualizadas === 0, 422, 'Esta solicitud ya fue resuelta por otro administrador.');
+
+            if ($nuevoEstado === 'aprobada') {
+                DB::table('usuarios')->where('id', $solicitud->usuario_id)->update(['insignia_barista' => true]);
+            }
+        });
+
+        return redirect()->route('insignia.revisar')->with('exito', 'Solicitud resuelta.');
+    }
 }

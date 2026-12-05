@@ -138,3 +138,84 @@ it('POST guardar sobre un producto inactivo da 404', function () {
         'calificacion' => 4, 'comentario' => 'Comentario válido en longitud.',
     ])->assertNotFound();
 });
+
+it('mis opiniones lista solo las del cliente autenticado', function () {
+    $clienteId = loginComoClienteOpinion();
+    $otroId    = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Otro Cliente', 'email' => 'otro.mias@test.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $productoA = crearProductoParaOpinion(['nombre' => 'Café Mío']);
+    $productoB = crearProductoParaOpinion(['nombre' => 'Café Ajeno', 'codigo' => 'OPI-AJENO']);
+
+    DB::table('opiniones')->insert([
+        'producto_id' => $productoA->id, 'usuario_id' => $clienteId,
+        'calificacion' => 4, 'comentario' => 'Mi propia opinión de prueba.',
+        'fecha' => now(), 'estado' => 'activo',
+    ]);
+    DB::table('opiniones')->insert([
+        'producto_id' => $productoB->id, 'usuario_id' => $otroId,
+        'calificacion' => 2, 'comentario' => 'Opinión de otro cliente.',
+        'fecha' => now(), 'estado' => 'activo',
+    ]);
+
+    $response = $this->get(route('opiniones.mias'))->assertOk();
+    $response->assertSee('Café Mío');
+    $response->assertDontSee('Café Ajeno');
+});
+
+it('el autor puede desactivar su propia opinión', function () {
+    $clienteId = loginComoClienteOpinion();
+    $producto  = crearProductoParaOpinion();
+
+    $opinionId = DB::table('opiniones')->insertGetId([
+        'producto_id' => $producto->id, 'usuario_id' => $clienteId,
+        'calificacion' => 4, 'comentario' => 'Opinión a desactivar.',
+        'fecha' => now(), 'estado' => 'activo',
+    ]);
+
+    $this->post(route('opiniones.desactivar', $opinionId))->assertRedirect();
+
+    expect(DB::table('opiniones')->find($opinionId)->estado)->toBe('inactivo');
+});
+
+it('otro cliente sin OPI_MODERAR no puede desactivar una opinión ajena', function () {
+    $autorId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Autor Original', 'email' => 'autor.original@test.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $producto = crearProductoParaOpinion();
+
+    $opinionId = DB::table('opiniones')->insertGetId([
+        'producto_id' => $producto->id, 'usuario_id' => $autorId,
+        'calificacion' => 4, 'comentario' => 'Opinión ajena de prueba.',
+        'fecha' => now(), 'estado' => 'activo',
+    ]);
+
+    loginComoClienteOpinion('intruso@test.com');
+
+    $this->post(route('opiniones.desactivar', $opinionId))->assertForbidden();
+    expect(DB::table('opiniones')->find($opinionId)->estado)->toBe('activo');
+});
+
+it('admin con OPI_MODERAR puede desactivar cualquier opinión', function () {
+    $autorId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Autor Original', 'email' => 'autor.moderada@test.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $producto = crearProductoParaOpinion();
+
+    $opinionId = DB::table('opiniones')->insertGetId([
+        'producto_id' => $producto->id, 'usuario_id' => $autorId,
+        'calificacion' => 4, 'comentario' => 'Opinión que modera el admin.',
+        'fecha' => now(), 'estado' => 'activo',
+    ]);
+
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $this->post(route('opiniones.desactivar', $opinionId))->assertRedirect();
+    expect(DB::table('opiniones')->find($opinionId)->estado)->toBe('inactivo');
+});

@@ -47,7 +47,26 @@ class OpinionController extends Controller
         return redirect()->route('catalogo.show', $producto)->with('exito', 'Tu opinión fue guardada.');
     }
 
-    public function mias(): View { abort(501); }
-    public function desactivar(Request $request, Opinion $opinion): RedirectResponse { abort(501); }
+    public function mias(): View
+    {
+        $this->requierePermiso('OPI_PUBLICAR');
+
+        $opiniones = Opinion::with('producto')
+            ->where('usuario_id', Auth::id())
+            ->orderByDesc('fecha')
+            ->get();
+
+        return view('opiniones.mias', compact('opiniones'));
+    }
+
+    public function desactivar(Request $request, Opinion $opinion): RedirectResponse
+    {
+        $this->autorizarPropietario($opinion->usuario_id, 'OPI_MODERAR');
+
+        $opinion->update(['estado' => 'inactivo']);
+
+        return redirect()->back()->with('exito', 'Opinión desactivada.');
+    }
+
     public function moderacion(): View { abort(501); }
 }

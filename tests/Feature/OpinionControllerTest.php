@@ -1,0 +1,131 @@
+<?php
+// tests/Feature/OpinionControllerTest.php
+use App\Models\Producto;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+
+uses(RefreshDatabase::class);
+
+function crearProductoParaOpinion(array $overrides = []): Producto
+{
+    $adminId     = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+    $categoriaId = DB::table('categorias')->first()->id;
+
+    return Producto::create(array_merge([
+        'codigo'              => 'OPI-' . uniqid(),
+        'nombre'              => 'Café Opinión',
+        'descripcion'         => 'desc',
+        'categoria_id'        => $categoriaId,
+        'finca_id'            => null,
+        'vendedor_id'         => $adminId,
+        'precio_compra'       => 20000,
+        'precio_venta'        => 48000,
+        'porcentaje_iva'      => 19,
+        'unidad_medida'       => 'kg',
+        'cantidad_disponible' => 20,
+        'cantidad_minima'     => 1,
+        'imagen'              => null,
+        'estado'              => 'activo',
+    ], $overrides));
+}
+
+function loginComoClienteOpinion(string $email = 'cliente.opinion@test.com'): int
+{
+    $id = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Cliente Opinión', 'email' => $email,
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    test()->post('/login', ['email' => $email, 'password' => 'Cliente2026!']);
+    return $id;
+}
+
+beforeEach(fn () => $this->seed());
+
+it('cliente sin opinión previa ve el formulario vacío', function () {
+    loginComoClienteOpinion();
+    $producto = crearProductoParaOpinion();
+
+    $this->get(route('opiniones.formulario', $producto))
+        ->assertOk()
+        ->assertDontSee('value="5"', false);
+});
+
+it('cliente con opinión previa ve el formulario pre-llenado', function () {
+    $clienteId = loginComoClienteOpinion();
+    $producto  = crearProductoParaOpinion();
+
+    DB::table('opiniones')->insert([
+        'producto_id' => $producto->id, 'usuario_id' => $clienteId,
+        'calificacion' => 5, 'comentario' => 'Excelente café de origen.',
+        'fecha' => now(), 'estado' => 'activo',
+    ]);
+
+    $this->get(route('opiniones.formulario', $producto))
+        ->assertOk()
+        ->assertSee('Excelente café de origen.');
+});
+
+it('guardar crea la opinión con el autor de la sesión, ignorando usuario_id del request', function () {
+    $clienteId = loginComoClienteOpinion();
+    $otroId    = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Otro Usuario', 'email' => 'otro.opinion@test.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $producto = crearProductoParaOpinion();
+
+    $this->post(route('opiniones.guardar', $producto), [
+        'usuario_id'   => $otroId, // intento de suplantación — debe ignorarse
+        'calificacion' => 5,
+        'comentario'   => 'Muy buen café, lo recomiendo totalmente.',
+    ])->assertRedirect(route('catalogo.show', $producto));
+
+    expect(DB::table('opiniones')->where('producto_id', $producto->id)->count())->toBe(1);
+    expect(DB::table('opiniones')->where('producto_id', $producto->id)->value('usuario_id'))->toBe($clienteId);
+});
+
+it('un segundo guardar sobre el mismo producto actualiza en vez de duplicar', function () {
+    $clienteId = loginComoClienteOpinion();
+    $producto  = crearProductoParaOpinion();
+
+    $this->post(route('opiniones.guardar', $producto), [
+        'calificacion' => 3, 'comentario' => 'Comentario inicial de prueba.',
+    ]);
+    $this->post(route('opiniones.guardar', $producto), [
+        'calificacion' => 5, 'comentario' => 'Comentario actualizado de prueba.',
+    ]);
+
+    expect(DB::table('opiniones')->where('producto_id', $producto->id)->where('usuario_id', $clienteId)->count())->toBe(1);
+    expect(DB::table('opiniones')->where('producto_id', $producto->id)->value('calificacion'))->toBe(5);
+});
+
+it('calificacion fuera de 1-5 da 422', function () {
+    loginComoClienteOpinion();
+    $producto = crearProductoParaOpinion();
+
+    $this->post(route('opiniones.guardar', $producto), [
+        'calificacion' => 6, 'comentario' => 'Comentario válido en longitud.',
+    ])->assertSessionHasErrors('calificacion');
+});
+
+it('comentario de menos de 10 caracteres da 422', function () {
+    loginComoClienteOpinion();
+    $producto = crearProductoParaOpinion();
+
+    $this->post(route('opiniones.guardar', $producto), [
+        'calificacion' => 4, 'comentario' => 'corto',
+    ])->assertSessionHasErrors('comentario');
+});
+
+it('vendedor sin OPI_PUBLICAR recibe 403 al intentar opinar', function () {
+    $vendedorId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Vendedor Opinion', 'email' => 'vendedor.opinion@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.opinion@test.com', 'password' => 'Vendedor2026!']);
+    $producto = crearProductoParaOpinion();
+
+    $this->get(route('opiniones.formulario', $producto))->assertForbidden();
+});

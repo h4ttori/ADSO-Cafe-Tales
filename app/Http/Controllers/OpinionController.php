@@ -6,6 +6,7 @@ use App\Models\Opinion;
 use App\Models\Producto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class OpinionController extends Controller
@@ -14,10 +15,31 @@ class OpinionController extends Controller
     {
         $this->requierePermiso('OPI_PUBLICAR');
         abort_if($producto->estado !== 'activo', 404);
-        abort(501); // cuerpo real (vista con el formulario) en la Tarea 3
+
+        $opinion = Opinion::where('producto_id', $producto->id)
+            ->where('usuario_id', Auth::id())
+            ->first();
+
+        return view('opiniones.formulario', compact('producto', 'opinion'));
     }
 
-    public function guardar(Request $request, Producto $producto): RedirectResponse { abort(501); }
+    public function guardar(Request $request, Producto $producto): RedirectResponse
+    {
+        $this->requierePermiso('OPI_PUBLICAR');
+        abort_if($producto->estado !== 'activo', 404);
+
+        $datos = $request->validate([
+            'calificacion' => ['required', 'integer', 'between:1,5'],
+            'comentario'   => ['required', 'string', 'min:10', 'max:1000'],
+        ]);
+
+        Opinion::updateOrCreate(
+            ['producto_id' => $producto->id, 'usuario_id' => Auth::id()],
+            [...$datos, 'estado' => 'activo']
+        );
+
+        return redirect()->route('catalogo.show', $producto)->with('exito', 'Tu opinión fue guardada.');
+    }
     public function mias(): View { abort(501); }
     public function desactivar(Request $request, Opinion $opinion): RedirectResponse { abort(501); }
     public function moderacion(): View { abort(501); }

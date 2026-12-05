@@ -14,7 +14,7 @@
                class="list-group-item list-group-item-action">
                 <div class="d-flex justify-content-between">
                     <strong>{{ $conversacion->nombre_cliente }}</strong>
-                    <small class="text-muted">{{ \Illuminate\Support\Carbon::parse($conversacion->ultima_fecha)->format('d/m/Y H:i') }}</small>
+                    <small class="text-muted">{{ $conversacion->ultima_fecha->format('d/m/Y H:i') }}</small>
                 </div>
                 <p class="mb-0 text-truncate">{{ $conversacion->ultimo_mensaje }}</p>
                 @if($conversacion->no_leidos > 0)

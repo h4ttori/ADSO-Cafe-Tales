@@ -7,6 +7,7 @@ use App\Models\Usuario;
 use App\Support\Autorizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -82,17 +83,20 @@ class MensajeController extends Controller
         ]);
     }
 
-    public function conversacion(int $usuario): View
+    public function conversacion(int $usuarioId): View
     {
-        // $usuario se recibe como id (int), no como binding implícito de
+        // $usuarioId llega como id (int), no como binding implícito de
         // Eloquent: el binding implícito lanza su propio 404 por su cuenta
         // en cuanto el id no existe, ANTES de que el método del controlador
         // (y por tanto este guard de permiso) llegue a ejecutarse. Resolver
         // el modelo a mano aquí asegura que el 403 por falta de MSG_ATENDER
-        // siempre gane, sin importar si el id de destino existe o no.
+        // siempre gane, sin importar si el id de destino existe o no. Esta
+        // ruta lo necesita porque es la prueba de seguridad obligatoria
+        // RN-MSG-003 — no es la convención general del proyecto (otros
+        // controladores sí usan binding implícito con el guard después).
         $this->requierePermiso('MSG_ATENDER');
 
-        $usuario = Usuario::find($usuario);
+        $usuario = Usuario::find($usuarioId);
 
         abort_if($usuario === null || ! $usuario->esCliente(), 404);
 
@@ -136,6 +140,13 @@ class MensajeController extends Controller
             WHERE t.rn = 1
             ORDER BY t.fecha DESC
         SQL);
+
+        // DB::select() devuelve stdClass planos, sin los casts de Eloquent:
+        // se resuelve aquí para que la vista no tenga que razonar sobre el
+        // tipo de este campo.
+        foreach ($conversaciones as $conversacion) {
+            $conversacion->ultima_fecha = Carbon::parse($conversacion->ultima_fecha);
+        }
 
         return view('mensajes.bandeja', compact('conversaciones'));
     }

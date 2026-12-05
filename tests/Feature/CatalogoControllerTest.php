@@ -147,6 +147,10 @@ it('el listado del catálogo carga las etiquetas de varios productos en una sola
         ['producto_id' => $producto2->id, 'etiqueta_id' => $etiquetaId],
     ]);
 
+    // Primer uso en este proyecto de DB::enableQueryLog()/getQueryLog() para
+    // probar ausencia de N+1 — si se vuelve a necesitar en otra parte, este
+    // es el patrón a seguir (no hay un assertQueryCount() propio del
+    // proyecto todavía).
     DB::enableQueryLog();
     $this->get('/catalogo')->assertOk();
     $consultas = DB::getQueryLog();

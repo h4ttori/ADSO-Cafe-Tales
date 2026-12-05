@@ -33,6 +33,12 @@ class OpinionController extends Controller
             'comentario'   => ['required', 'string', 'min:10', 'max:1000'],
         ]);
 
+        // Límite conocido: updateOrCreate no es atómico (lee, luego inserta
+        // o actualiza). Dos envíos casi simultáneos del mismo usuario sobre
+        // el mismo producto podrían chocar contra el índice único
+        // (producto_id, usuario_id) y terminar en un 500 en vez de un error
+        // amable. Aceptado para un formulario de reseña (bajo impacto, el
+        // usuario simplemente reintenta); no se agregó manejo especial.
         Opinion::updateOrCreate(
             ['producto_id' => $producto->id, 'usuario_id' => Auth::id()],
             [...$datos, 'estado' => 'activo']

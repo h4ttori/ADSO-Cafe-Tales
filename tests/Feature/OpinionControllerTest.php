@@ -129,3 +129,12 @@ it('vendedor sin OPI_PUBLICAR recibe 403 al intentar opinar', function () {
 
     $this->get(route('opiniones.formulario', $producto))->assertForbidden();
 });
+
+it('POST guardar sobre un producto inactivo da 404', function () {
+    loginComoClienteOpinion();
+    $producto = crearProductoParaOpinion(['estado' => 'inactivo']);
+
+    $this->post(route('opiniones.guardar', $producto), [
+        'calificacion' => 4, 'comentario' => 'Comentario válido en longitud.',
+    ])->assertNotFound();
+});

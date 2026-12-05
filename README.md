@@ -26,6 +26,16 @@ anulación con reversión de stock, listado y mis-compras) y Reportes
 (productos más vendidos, ventas por vendedor, ingresos por periodo, ventas
 vs. entradas) — cada uno con su spec en `docs/superpowers/specs/` y su plan
 en `docs/superpowers/plans/`.
+
+A estos se suman los tres módulos **diferenciadores** propios del proyecto
+(no exigidos por el requerimiento original, aprobados por la instructora):
+**Opiniones** (catálogo público con calificación/comentario por cliente,
+moderación), **Insignias** (solicitud y aprobación de la insignia de
+"Barista verificado", que Opiniones muestra en la ficha pública del
+producto) y **Mensajería** (conversación asíncrona cliente↔tienda, con
+bandeja compartida para Administrador/Vendedor y badge de no leídos en el
+menú). Igual que los anteriores, cada uno tiene su spec y su plan propios.
+
 La documentación funcional original (pre-migración, Java/JSP) vive en
 `../DevAI_nw/APP-CafeSIGEV-Laravel/`.
 
@@ -86,9 +96,3 @@ de root que no conoces) y una instalación de MySQL distinta corriendo en otro
 puerto (por ejemplo 3307) para uso de desarrollo. Revisa en qué puerto
 escucha el MySQL que sí puedes administrar y ajusta `DB_PORT` en tu `.env`
 en consecuencia.
-
-## Qué NO está construido todavía
-
-Opiniones, Insignias y Mensajería — los diferenciadores propios del proyecto,
-no exigidos por el requerimiento original. Ver `CLAUDE.md` y
-`docs/superpowers/specs/` para el estado de cada módulo.

@@ -36,9 +36,11 @@ class Mensaje extends Model
             // (destinatario_id NULL) sin importar de qué hilo vienen.
             $query->whereNull('destinatario_id');
         } else {
-            // Todo lo que falta por leer dentro del propio hilo del cliente
-            // (sus preguntas y las respuestas de la tienda).
-            $query->where('hilo_usuario_id', $usuarioId);
+            // Solo lo dirigido a este cliente. Un mensaje que el propio
+            // cliente envió (destinatario_id = null) nunca cuenta como
+            // "pendiente para él": "leido" en esa fila mide si la tienda
+            // ya lo leyó, no si el cliente lo leyó.
+            $query->where('destinatario_id', $usuarioId);
         }
 
         return $query->count();

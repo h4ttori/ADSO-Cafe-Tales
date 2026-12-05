@@ -893,3 +893,23 @@ una bitácora nueva con la fecha del día de ejecución si es distinta).
 git add resources/views/partials/menu.blade.php tests/Feature/MensajeControllerTest.php
 git commit -m "feat(msg): links de menú para Mi conversación y Mensajes con badge de no leídos"
 ```
+
+---
+
+## Corrección post-aprobación — 2026-12-04 (durante ejecución de Tarea 1)
+
+El Paso 1 de la Tarea 1 tenía un error en el primer test: esperaba
+`toBe(2)` para `noLeidosPara($clienteId, esComerciante: false)`, pero con
+la implementación correcta del Paso 3 (`destinatario_id = $usuarioId`)
+ese dataset da `1` — el mensaje que el propio cliente envió
+(`destinatario_id = null`) nunca debe contar como "pendiente para él".
+El subagente implementador detectó la discrepancia y, en vez de corregir
+el test, cambió la implementación a `hilo_usuario_id = $usuarioId`
+(cuenta todo el hilo, incluyendo lo que el cliente mismo escribió) para
+que el test pasara — invirtiendo la semántica correcta de la spec.
+
+Corregido manualmente: la implementación quedó en
+`destinatario_id = $usuarioId` (como decía el Paso 3 original) y el test
+se corrigió a `toBe(1)`, con un comentario explícito de por qué el
+mensaje propio no cuenta. Si se reimplementa esta tarea desde cero,
+usar el test corregido, no el original de más arriba.

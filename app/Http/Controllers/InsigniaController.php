@@ -95,9 +95,17 @@ class InsigniaController extends Controller
         return view('insignia.revisar', compact('solicitudes'));
     }
 
-    public function resolver(Request $request, SolicitudInsignia $solicitud): RedirectResponse
+    public function resolver(Request $request, int $solicitudId): RedirectResponse
     {
+        // Ruta zona:cliente: cualquier Cliente la alcanza, no solo
+        // Administrador. El binding implícito de {solicitud} lanzaría su
+        // propio 404 antes de que INS_APROBAR corra, dejando que un
+        // Cliente sin el permiso distinga "no existe" de "existe pero no
+        // puedo" — exactamente el oráculo que esta ronda de fixes cierra.
+        // Se resuelve el id a mano, después del guard.
         $this->requierePermiso('INS_APROBAR');
+
+        $solicitud = SolicitudInsignia::findOrFail($solicitudId);
 
         $datos = $request->validate([
             'accion' => ['required', 'in:aprobar,rechazar'],
@@ -108,8 +116,9 @@ class InsigniaController extends Controller
 
         DB::transaction(function () use ($solicitud, $nuevoEstado, $datos) {
             // UPDATE condicionado a estado='pendiente' (no $solicitud->update())
-            // para detectar si otro admin ya la resolvió entre el route-model-binding
-            // y este punto: si afecta 0 filas, la solicitud ya no está pendiente.
+            // para detectar si otro admin ya la resolvió entre la resolución de
+            // $solicitud más arriba y este punto: si afecta 0 filas, la solicitud
+            // ya no está pendiente.
             $filasActualizadas = SolicitudInsignia::where('id', $solicitud->id)
                 ->where('estado', 'pendiente')
                 ->update([

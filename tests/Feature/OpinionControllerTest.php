@@ -130,6 +130,20 @@ it('vendedor sin OPI_PUBLICAR recibe 403 al intentar opinar', function () {
     $this->get(route('opiniones.formulario', $producto))->assertForbidden();
 });
 
+it('vendedor sin OPI_PUBLICAR recibe 403 (no 404) sobre un producto inexistente, en formulario y guardar', function () {
+    DB::table('usuarios')->insertGetId([
+        'nombre' => 'Vendedor Opinion Inexistente', 'email' => 'vendedor.opinion.inexistente@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.opinion.inexistente@test.com', 'password' => 'Vendedor2026!']);
+
+    $this->get(route('opiniones.formulario', 999999))->assertForbidden();
+    $this->post(route('opiniones.guardar', 999999), [
+        'calificacion' => 4, 'comentario' => 'Comentario válido en longitud.',
+    ])->assertForbidden();
+});
+
 it('POST guardar sobre un producto inactivo da 404', function () {
     loginComoClienteOpinion();
     $producto = crearProductoParaOpinion(['estado' => 'inactivo']);
@@ -200,6 +214,12 @@ it('otro cliente sin OPI_MODERAR no puede desactivar una opinión ajena', functi
     expect(DB::table('opiniones')->find($opinionId)->estado)->toBe('activo');
 });
 
+it('cliente sin OPI_MODERAR recibe 403 (no 404) al desactivar una opinión inexistente', function () {
+    loginComoClienteOpinion('intruso.inexistente@test.com');
+
+    $this->post(route('opiniones.desactivar', 999999))->assertForbidden();
+});
+
 it('admin con OPI_MODERAR puede desactivar cualquier opinión', function () {
     $autorId = DB::table('usuarios')->insertGetId([
         'nombre' => 'Autor Original', 'email' => 'autor.moderada@test.com',
@@ -248,6 +268,12 @@ it('mis opiniones no muestra el botón Desactivar para una opinión ya inactiva'
     $this->get(route('opiniones.mias'))
         ->assertOk()
         ->assertDontSee('Desactivar');
+});
+
+it('cliente sin OPI_MODERAR recibe 403 (no 404) al reactivar una opinión inexistente', function () {
+    loginComoClienteOpinion('intento.reactivar.inexistente@test.com');
+
+    $this->post(route('opiniones.reactivar', 999999))->assertForbidden();
 });
 
 it('moderacion requiere OPI_MODERAR', function () {

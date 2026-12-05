@@ -82,10 +82,16 @@ class FacturacionController extends Controller
             ->with('exito', 'Resolución creada.');
     }
 
-    public function toggleEstadoResolucion(Request $request, Resolucion $resolucion): RedirectResponse
+    public function toggleEstadoResolucion(Request $request, int $resolucionId): RedirectResponse
     {
+        // RES_ADMINISTRAR primero (el binding implícito de {resolucion}
+        // 404earía antes de que corra). La resolución se resuelve con
+        // resolverPropietario() en vez de findOrFail directo: un Vendedor
+        // con RES_ADMINISTRAR pero sin EMP_ADMINISTRAR que pide un id
+        // ajeno o inexistente debe recibir 403 en ambos casos.
         $this->requierePermiso('RES_ADMINISTRAR');
-        $this->autorizarPropietario($resolucion->vendedor_id, 'EMP_ADMINISTRAR');
+
+        $resolucion = $this->resolverPropietario(Resolucion::class, $resolucionId, 'vendedor_id', 'EMP_ADMINISTRAR');
 
         $resolucion->estado = $resolucion->estado === 'activa' ? 'inactiva' : 'activa';
         $resolucion->save();

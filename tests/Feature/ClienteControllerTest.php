@@ -172,6 +172,16 @@ test('editing a cliente keeping its own email unchanged does not fail uniqueness
     expect($cliente->refresh()->nombre)->toBe('Nombre Nuevo');
 });
 
+test('a Vendedor without CLI_DESACTIVAR gets 403 on a nonexistent cliente, not 404', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Vendedor Uno', 'email' => 'vendedor.uno@cafesigev.com',
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->post('/clientes/999999/estado')->assertForbidden();
+});
+
 test('the edit form shows the linked account email as read-only text for a cliente with usuario_id', function () {
     DB::table('usuarios')->insert([
         'nombre' => 'Cliente Con Cuenta', 'email' => 'vinculado@cafesigev.com',

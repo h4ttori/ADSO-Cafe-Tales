@@ -79,10 +79,23 @@ class LoteController extends Controller
         return redirect()->route('lotes.index', ['producto_id' => $producto->id])->with('exito', 'Entrada registrada.');
     }
 
-    public function toggleEstado(Lote $lote): RedirectResponse
+    public function toggleEstado(int $loteId): RedirectResponse
     {
+        // El binding implícito de {lote} lanzaría su propio 404 antes de
+        // llegar a este guard. El dueño real vive en producto.vendedor_id
+        // (no en una columna del propio lote), así que resolverPropietario()
+        // no aplica tal cual — se repite su misma lógica a mano: con
+        // PRO_VER_TODAS, findOrFail normal; sin él, find() sin lanzar y un
+        // solo 403 que cubre tanto "no existe" como "el lote es de otro
+        // Vendedor", para no delatar cuál de los dos es.
         $this->requierePermiso('INV_ENTRADA');
-        $this->autorizarPropietario($lote->producto->vendedor_id, 'PRO_VER_TODAS');
+
+        if (Autorizacion::tienePermiso('PRO_VER_TODAS')) {
+            $lote = Lote::with('producto')->findOrFail($loteId);
+        } else {
+            $lote = Lote::with('producto')->find($loteId);
+            abort_if($lote === null || $lote->producto->vendedor_id !== Auth::id(), 403);
+        }
 
         $lote->update([
             'estado' => $lote->estado === 'activo' ? 'inactivo' : 'activo',

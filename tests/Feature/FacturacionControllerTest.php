@@ -160,3 +160,19 @@ it('vendedor no puede cambiar estado de resolución de otro vendedor', function 
     $this->post("/facturacion/resoluciones/{$id}/estado")
         ->assertForbidden();
 });
+
+it('vendedor sin RES_ADMINISTRAR recibe 403 sobre una resolución inexistente, no 404', function () {
+    $this->post('/logout');
+
+    DB::table('usuarios')->insert([
+        'nombre'        => 'Vendedor Sin Permiso',
+        'email'         => 'vendedor.sinpermiso@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.sinpermiso@test.com', 'password' => 'Vendedor2026!']);
+
+    $this->post('/facturacion/resoluciones/999999/estado')->assertForbidden();
+});

@@ -72,10 +72,16 @@ class ProductoController extends Controller
         return redirect()->route('productos.index')->with('exito', 'Producto creado.');
     }
 
-    public function edit(Producto $producto): View
+    public function edit(int $productoId): View
     {
+        // PRO_EDITAR primero. El producto se resuelve con
+        // resolverPropietario(), no con binding implícito + findOrFail: un
+        // Vendedor sin PRO_VER_TODAS que pide un producto ajeno o
+        // inexistente debe recibir 403 en ambos casos, no un 404 que
+        // delate si el id existe.
         $this->requierePermiso('PRO_EDITAR');
-        $this->autorizarPropietario($producto->vendedor_id, 'PRO_VER_TODAS');
+
+        $producto = $this->resolverPropietario(Producto::class, $productoId, 'vendedor_id', 'PRO_VER_TODAS');
 
         return view('productos.formulario', [
             'producto' => $producto,
@@ -88,10 +94,11 @@ class ProductoController extends Controller
         ]);
     }
 
-    public function update(Request $request, Producto $producto): RedirectResponse
+    public function update(Request $request, int $productoId): RedirectResponse
     {
         $this->requierePermiso('PRO_EDITAR');
-        $this->autorizarPropietario($producto->vendedor_id, 'PRO_VER_TODAS');
+
+        $producto = $this->resolverPropietario(Producto::class, $productoId, 'vendedor_id', 'PRO_VER_TODAS');
 
         $datos = $this->validarDatos($request, $producto);
 
@@ -122,10 +129,11 @@ class ProductoController extends Controller
         return redirect()->route('productos.index')->with('exito', 'Producto actualizado.');
     }
 
-    public function toggleEstado(Producto $producto): RedirectResponse
+    public function toggleEstado(int $productoId): RedirectResponse
     {
         $this->requierePermiso('PRO_DESACTIVAR');
-        $this->autorizarPropietario($producto->vendedor_id, 'PRO_VER_TODAS');
+
+        $producto = $this->resolverPropietario(Producto::class, $productoId, 'vendedor_id', 'PRO_VER_TODAS');
 
         $producto->update([
             'estado' => $producto->estado === 'activo' ? 'inactivo' : 'activo',

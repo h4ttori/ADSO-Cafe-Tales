@@ -261,6 +261,14 @@ it('cliente sin INS_APROBAR no puede resolver solicitudes', function () {
     ])->assertForbidden();
 });
 
+it('cliente sin INS_APROBAR recibe 403 (no 404) al resolver una solicitud inexistente', function () {
+    loginComoClienteInsignia('intruso.insignia.inexistente@test.com');
+
+    $this->post(route('insignia.resolver', 999999), [
+        'accion' => 'aprobar',
+    ])->assertForbidden();
+});
+
 it('resolver con accion inválida da 422 sin cambiar nada', function () {
     $clienteId = loginComoClienteInsignia();
     $solicitudId = crearSolicitudInsignia($clienteId);

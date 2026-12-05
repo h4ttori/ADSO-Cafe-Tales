@@ -100,10 +100,15 @@ class VentaController extends Controller
         return redirect()->route('ventas.nueva');
     }
 
-    public function lotesDeProducto(Producto $producto): View
+    public function lotesDeProducto(int $productoId): View
     {
+        // VTA_REGISTRAR primero. El producto se resuelve con
+        // resolverPropietario(): un Vendedor sin VTA_CONSULTAR_TODAS que
+        // pide los lotes de un producto ajeno o inexistente debe recibir
+        // 403 en ambos casos, no un 404 que delate cuál de los dos es.
         $this->requierePermiso('VTA_REGISTRAR');
-        $this->autorizarPropietario($producto->vendedor_id, 'VTA_CONSULTAR_TODAS');
+
+        $producto = $this->resolverPropietario(Producto::class, $productoId, 'vendedor_id', 'VTA_CONSULTAR_TODAS');
 
         $lotes = Lote::where('producto_id', $producto->id)
             ->where('estado', 'activo')
@@ -239,10 +244,16 @@ class VentaController extends Controller
         return view('ventas.index', compact('ventas', 'verTodas'));
     }
 
-    public function factura(Venta $venta): View
+    public function factura(int $ventaId): View
     {
+        // Igual razón que en lotesDeProducto(): un Vendedor con
+        // VTA_CONSULTAR_PROPIAS/VTA_REIMPRIMIR pero sin VTA_CONSULTAR_TODAS
+        // que pide una factura ajena o inexistente debe recibir 403 en
+        // ambos casos — resolverPropietario() evita que findOrFail() se
+        // adelante con su propio 404 sobre un id inexistente.
         $this->requiereAlgunPermiso(['VTA_CONSULTAR_PROPIAS', 'VTA_CONSULTAR_TODAS', 'VTA_REIMPRIMIR']);
-        $this->autorizarPropietario($venta->usuario_id, 'VTA_CONSULTAR_TODAS');
+
+        $venta = $this->resolverPropietario(Venta::class, $ventaId, 'usuario_id', 'VTA_CONSULTAR_TODAS');
 
         $venta->load(['cliente', 'usuario', 'resolucion', 'detalles.producto']);
         $empresa = Empresa::obtener();
@@ -250,9 +261,14 @@ class VentaController extends Controller
         return view('ventas.factura', compact('venta', 'empresa'));
     }
 
-    public function anular(Request $request, Venta $venta): RedirectResponse
+    public function anular(Request $request, int $ventaId): RedirectResponse
     {
+        // La venta se resuelve a mano, después de VTA_ANULAR: el binding
+        // implícito de {venta} dispararía su propio 404 antes de que este
+        // guard (y la verificación de dueño que sigue) llegaran a correr.
         $this->requierePermiso('VTA_ANULAR');
+
+        $venta = Venta::findOrFail($ventaId);
         $this->autorizarPropietario($venta->usuario_id, 'VTA_ANULAR');
 
         abort_if($venta->estado === 'anulada', 422, 'La venta ya está anulada.');

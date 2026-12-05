@@ -96,9 +96,15 @@ class ClienteController extends Controller
         return redirect()->route('clientes.index')->with('exito', 'Cliente actualizado.');
     }
 
-    public function toggleEstado(Cliente $cliente): RedirectResponse
+    public function toggleEstado(int $clienteId): RedirectResponse
     {
+        // $clienteId llega como id, no como binding implícito: el binding
+        // dispararía su propio 404 antes de que el guard de CLI_DESACTIVAR
+        // corra, dejando a quien no tiene el permiso adivinar si el id
+        // existe o no. Primero el permiso, luego se busca el cliente.
         $this->requierePermiso('CLI_DESACTIVAR');
+
+        $cliente = Cliente::findOrFail($clienteId);
 
         $cliente->update([
             'estado' => $cliente->estado === 'activo' ? 'inactivo' : 'activo',

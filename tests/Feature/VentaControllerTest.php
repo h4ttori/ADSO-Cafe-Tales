@@ -130,6 +130,22 @@ it('otro vendedor sin VTA_CONSULTAR_TODAS no puede ver lotes de producto ajeno',
         ->assertForbidden();
 });
 
+it('otro vendedor sin VTA_CONSULTAR_TODAS recibe 403 (no 404) al pedir lotes de un producto inexistente', function () {
+    $this->post('/logout');
+
+    DB::table('usuarios')->insert([
+        'nombre'        => 'Vendedor Lotes Inexistente',
+        'email'         => 'vendedor.lotes.inexistente@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.lotes.inexistente@test.com', 'password' => 'Vendedor2026!']);
+
+    $this->get('/ventas/lotes/999999')->assertForbidden();
+});
+
 // ── facturar() ────────────────────────────────────────────
 function crearResolucionParaVendedor(): int
 {
@@ -342,6 +358,22 @@ it('vendedor sin VTA_CONSULTAR_TODAS no puede ver factura ajena', function () {
     $this->get("/ventas/{$ventaId}/factura")->assertForbidden();
 });
 
+it('vendedor sin VTA_CONSULTAR_TODAS recibe 403 (no 404) al pedir la factura de una venta inexistente', function () {
+    $this->post('/logout');
+
+    DB::table('usuarios')->insert([
+        'nombre'        => 'Vendedor Factura Inexistente',
+        'email'         => 'vendedor.factura.inexistente@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.factura.inexistente@test.com', 'password' => 'Vendedor2026!']);
+
+    $this->get('/ventas/999999/factura')->assertForbidden();
+});
+
 // ── index() ───────────────────────────────────────────────
 it('vendedor ve sólo sus propias ventas por defecto', function () {
     // Create admin's venta (admin logged in from beforeEach)
@@ -507,6 +539,22 @@ it('no se puede anular una venta ya anulada', function () {
 
     $this->post("/ventas/{$ventaId}/anular", ['motivo_anulacion' => 'intento'])
         ->assertStatus(422);
+});
+
+it('vendedor sin VTA_ANULAR recibe 403 (no 404) al anular una venta inexistente', function () {
+    $this->post('/logout');
+
+    DB::table('usuarios')->insert([
+        'nombre'        => 'Vendedor Anular Inexistente',
+        'email'         => 'vendedor.anular.inexistente@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.anular.inexistente@test.com', 'password' => 'Vendedor2026!']);
+
+    $this->post('/ventas/999999/anular', ['motivo_anulacion' => 'test'])->assertForbidden();
 });
 
 // ── misCompras() ──────────────────────────────────────────

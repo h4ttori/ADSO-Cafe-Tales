@@ -50,18 +50,26 @@ class FincaController extends Controller
         return redirect()->route('fincas.index')->with('exito', 'Finca creada.');
     }
 
-    public function edit(Finca $finca): View
+    public function edit(int $fincaId): View
     {
+        // FIN_ADMINISTRAR primero, como siempre. La finca se resuelve con
+        // resolverPropietario() en vez de binding implícito + findOrFail
+        // directo: un Vendedor sin FIN_VER_TODAS que pide un id ajeno o
+        // inexistente debe recibir 403 en ambos casos — findOrFail() a
+        // secas 404earía sobre un id inexistente antes de poder comparar
+        // el dueño, reabriendo el mismo oráculo.
         $this->requierePermiso('FIN_ADMINISTRAR');
-        $this->autorizarPropietario($finca->usuario_id, 'FIN_VER_TODAS');
+
+        $finca = $this->resolverPropietario(Finca::class, $fincaId, 'usuario_id', 'FIN_VER_TODAS');
 
         return view('fincas.formulario', ['finca' => $finca]);
     }
 
-    public function update(Request $request, Finca $finca): RedirectResponse
+    public function update(Request $request, int $fincaId): RedirectResponse
     {
         $this->requierePermiso('FIN_ADMINISTRAR');
-        $this->autorizarPropietario($finca->usuario_id, 'FIN_VER_TODAS');
+
+        $finca = $this->resolverPropietario(Finca::class, $fincaId, 'usuario_id', 'FIN_VER_TODAS');
 
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:120', 'unique:fincas,nombre,' . $finca->id],
@@ -74,10 +82,11 @@ class FincaController extends Controller
         return redirect()->route('fincas.index')->with('exito', 'Finca actualizada.');
     }
 
-    public function toggleEstado(Finca $finca): RedirectResponse
+    public function toggleEstado(int $fincaId): RedirectResponse
     {
         $this->requierePermiso('FIN_ADMINISTRAR');
-        $this->autorizarPropietario($finca->usuario_id, 'FIN_VER_TODAS');
+
+        $finca = $this->resolverPropietario(Finca::class, $fincaId, 'usuario_id', 'FIN_VER_TODAS');
 
         $finca->update([
             'estado' => $finca->estado === 'activo' ? 'inactivo' : 'activo',

@@ -229,6 +229,16 @@ test('lotes por-vencer returns only active lotes with stock within range, includ
         ->assertDontSee('FUERA-RANGO');
 });
 
+test('a Vendedor without PRO_VER_TODAS gets 403 on estado for a nonexistent lote, not 404', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Vendedor Uno', 'email' => 'vendedor.uno@cafesigev.com',
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->post('/lotes/999999/estado')->assertForbidden();
+});
+
 test('a user without INV_ENTRADA or INV_CONSULTAR gets 403 on lotes routes', function () {
     DB::table('usuarios')->insert([
         'nombre' => 'Cliente Uno', 'email' => 'cliente.uno@cafesigev.com',

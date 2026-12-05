@@ -107,6 +107,18 @@ test('a Cliente cannot reach any fincas route', function () {
     $this->get('/fincas/crear')->assertForbidden();
 });
 
+test('a Vendedor without FIN_VER_TODAS gets 403 on edit, update, and estado for a nonexistent finca, not 404', function () {
+    DB::table('usuarios')->insert([
+        'nombre' => 'Vendedor Uno', 'email' => 'vendedor.uno@cafesigev.com',
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2, 'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->get('/fincas/999999/editar')->assertForbidden();
+    $this->put('/fincas/999999', ['nombre' => 'x', 'latitud' => 1, 'longitud' => 1])->assertForbidden();
+    $this->post('/fincas/999999/estado')->assertForbidden();
+});
+
 test('creating a finca with a duplicate nombre fails validation', function () {
     DB::table('usuarios')->insert([
         'nombre' => 'Vendedor Uno', 'email' => 'vendedor.uno@cafesigev.com',

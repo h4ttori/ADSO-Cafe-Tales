@@ -114,6 +114,15 @@ test('a Cliente cannot reach any productos route', function () {
     $this->get('/productos/crear')->assertForbidden();
 });
 
+test('a Vendedor without PRO_VER_TODAS gets 403 on edit, update, and estado for a nonexistent producto, not 404', function () {
+    crearVendedor('vendedor.uno@cafesigev.com');
+    $this->post('/login', ['email' => 'vendedor.uno@cafesigev.com', 'password' => 'Vendedor2026!']);
+
+    $this->get('/productos/999999/editar')->assertForbidden();
+    $this->put('/productos/999999', datosProducto($this->categoriaId))->assertForbidden();
+    $this->post('/productos/999999/estado')->assertForbidden();
+});
+
 test('a Vendedor cannot assign a finca that belongs to another Vendedor', function () {
     $vendedorUno = crearVendedor('vendedor.uno@cafesigev.com');
     DB::table('fincas')->insert([

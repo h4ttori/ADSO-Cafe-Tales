@@ -1,3 +1,1 @@
-<header class="container-fluid bg-dark text-white py-2">
-    <span>Cafe Tales — Sesión: {{ auth()->user()->nombre }} ({{ auth()->user()->rol->nombre }})</span>
-</header>
+{{-- La información de sesión se muestra ahora directamente en el navbar (partials/menu.blade.php) --}}

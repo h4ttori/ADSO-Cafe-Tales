@@ -44,9 +44,15 @@ class InsigniaController extends Controller
                 'estado' => 'pendiente',
             ]);
         } catch (QueryException $e) {
+            // SQLSTATE 23000 cubre cualquier violación de integridad (única,
+            // FK, CHECK), no solo la de uq_solicitud_pendiente. Aquí es seguro
+            // asumir que es esa, porque este INSERT es la única escritura del
+            // método y ningún otro constraint de la tabla puede dispararse
+            // con estos datos (usuario_id es el de la sesión, estado siempre
+            // 'pendiente'). OJO al reusar este patrón en resolver() (Tarea 4):
+            // ese UPDATE sí puede chocar con otros CHECK (ck_solicitudes_resuelta)
+            // y un catch tan amplio ahí mostraría el mensaje equivocado.
             if ($e->getCode() === '23000') {
-                // Condición de carrera: el índice único uq_solicitud_pendiente
-                // chocó pese a la validación previa (dos envíos casi simultáneos).
                 return redirect()->route('insignia.mi-solicitud')
                     ->with('error', 'Ya tienes una solicitud pendiente o ya cuentas con la insignia de barista.');
             }

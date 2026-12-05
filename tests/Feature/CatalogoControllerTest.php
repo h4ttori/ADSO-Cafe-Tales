@@ -128,6 +128,45 @@ it('la ficha muestra "Barista verificado" solo para autores con la insignia', fu
     expect(substr_count($html, 'Barista verificado'))->toBe(1);
 });
 
+it('la ficha muestra la imagen del producto desde el disco r2 cuando existe', function () {
+    $producto = crearProductoParaCatalogo(['imagen' => 'productos/ficha-test.jpg']);
+    $urlEsperada = \Illuminate\Support\Facades\Storage::disk('r2')->url('productos/ficha-test.jpg');
+
+    $response = $this->get("/catalogo/{$producto->id}")->assertOk();
+    $response->assertSee($urlEsperada, false);
+});
+
+it('la ficha muestra el fallback ☕ cuando el producto no tiene imagen', function () {
+    $producto = crearProductoParaCatalogo(['imagen' => null]);
+
+    $response = $this->get("/catalogo/{$producto->id}")->assertOk();
+    $response->assertSee('☕', false);
+});
+
+it('la ficha muestra la unidad de medida junto al precio', function () {
+    $producto = crearProductoParaCatalogo(['unidad_medida' => 'BOLSA']);
+
+    $this->get("/catalogo/{$producto->id}")->assertOk()->assertSee('/ BOLSA', false);
+});
+
+it('la ficha muestra las etiquetas del producto como tags', function () {
+    $producto = crearProductoParaCatalogo();
+    $tipoId = DB::table('tipos_etiqueta')->where('nombre', 'Perfil de tueste')->value('id');
+    $etiquetaId = DB::table('etiquetas')->insertGetId([
+        'tipo_etiqueta_id' => $tipoId, 'nombre' => 'Tueste medio', 'estado' => 'activo',
+    ]);
+    DB::table('producto_etiquetas')->insert(['producto_id' => $producto->id, 'etiqueta_id' => $etiquetaId]);
+
+    $this->get("/catalogo/{$producto->id}")->assertOk()->assertSee('Tueste medio');
+});
+
+it('la ficha no muestra la fila de tags cuando el producto no tiene etiquetas', function () {
+    $producto = crearProductoParaCatalogo();
+
+    $response = $this->get("/catalogo/{$producto->id}")->assertOk();
+    $response->assertDontSee('catalogo-tag-row', false);
+});
+
 it('el listado del catálogo carga las etiquetas de varios productos en una sola consulta (sin N+1)', function () {
     // Dos productos a propósito: con un solo producto, una consulta por
     // producto y una consulta eager-load dan el mismo conteo (1) — el test

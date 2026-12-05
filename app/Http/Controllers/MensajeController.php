@@ -55,7 +55,27 @@ class MensajeController extends Controller
         return redirect()->route('mensajes.conversacion', $cliente);
     }
 
-    public function miConversacion(): View { abort(501); }
+    public function miConversacion(): View
+    {
+        $this->requierePermiso('MSG_ESCRIBIR');
+
+        $hiloUsuarioId = Auth::id();
+
+        Mensaje::where('hilo_usuario_id', $hiloUsuarioId)
+            ->where('destinatario_id', $hiloUsuarioId)
+            ->where('leido', false)
+            ->update(['leido' => true]);
+
+        $mensajes = Mensaje::where('hilo_usuario_id', $hiloUsuarioId)
+            ->orderBy('fecha')
+            ->get();
+
+        return view('mensajes.conversacion', [
+            'mensajes' => $mensajes,
+            'accionEnviar' => route('mensajes.enviar'),
+            'hiloUsuarioId' => null, // el cliente nunca manda hilo_usuario_id en el form
+        ]);
+    }
 
     public function conversacion(Usuario $usuario): View { abort(501); }
 

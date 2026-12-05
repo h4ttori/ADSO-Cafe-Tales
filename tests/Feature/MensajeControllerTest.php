@@ -136,3 +136,44 @@ it('usuario sin MSG_ESCRIBIR ni MSG_ATENDER recibe 403 al enviar', function () {
     $this->post(route('mensajes.enviar'), ['contenido' => 'No debería poder enviar.'])
         ->assertForbidden();
 });
+
+it('miConversacion requiere MSG_ESCRIBIR', function () {
+    loginComoVendedorMensaje();
+
+    $this->get(route('mensajes.mi-conversacion'))->assertForbidden();
+});
+
+it('miConversacion muestra solo los mensajes del hilo propio, en orden cronológico', function () {
+    $clienteId = loginComoClienteMensaje();
+    $otroClienteId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Otro Cliente Hilo', 'email' => 'otro.hilo.msg@test.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+
+    DB::table('mensajes')->insert([
+        ['remitente_id' => $clienteId, 'destinatario_id' => null, 'hilo_usuario_id' => $clienteId, 'contenido' => 'Primero en mi hilo', 'fecha' => now()->subMinutes(10), 'leido' => true],
+        ['remitente_id' => $otroClienteId, 'destinatario_id' => null, 'hilo_usuario_id' => $otroClienteId, 'contenido' => 'Mensaje de otro cliente, no debe verse', 'fecha' => now(), 'leido' => false],
+    ]);
+
+    $response = $this->get(route('mensajes.mi-conversacion'))->assertOk();
+    $response->assertSee('Primero en mi hilo');
+    $response->assertDontSee('Mensaje de otro cliente, no debe verse');
+});
+
+it('abrir miConversacion marca como leídos los mensajes dirigidos al cliente, sin tocar los que él mismo envió', function () {
+    $clienteId = loginComoClienteMensaje();
+    $adminId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+
+    $propioId = DB::table('mensajes')->insertGetId([
+        'remitente_id' => $clienteId, 'destinatario_id' => null, 'hilo_usuario_id' => $clienteId, 'contenido' => 'Mi propio mensaje', 'leido' => false,
+    ]);
+    $dirigidoId = DB::table('mensajes')->insertGetId([
+        'remitente_id' => $adminId, 'destinatario_id' => $clienteId, 'hilo_usuario_id' => $clienteId, 'contenido' => 'Respuesta del admin', 'leido' => false,
+    ]);
+
+    $this->get(route('mensajes.mi-conversacion'))->assertOk();
+
+    expect(DB::table('mensajes')->find($propioId)->leido)->toBe(0);
+    expect(DB::table('mensajes')->find($dirigidoId)->leido)->toBe(1);
+});

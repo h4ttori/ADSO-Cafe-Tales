@@ -14,6 +14,13 @@
             @if (\App\Support\Autorizacion::tienePermiso('VTA_REGISTRAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/ventas') }}">Ventas</a></li>
             @endif
+            <li class="nav-item"><a class="nav-link" href="{{ route('catalogo.index') }}">Catálogo</a></li>
+            @if (\App\Support\Autorizacion::tienePermiso('OPI_PUBLICAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('opiniones.mias') }}">Mis opiniones</a></li>
+            @endif
+            @if (\App\Support\Autorizacion::tienePermiso('OPI_MODERAR'))
+                <li class="nav-item"><a class="nav-link" href="{{ route('opiniones.moderacion') }}">Moderación de opiniones</a></li>
+            @endif
             @if (\App\Support\Autorizacion::tienePermiso('RPT_VER'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/reportes') }}">Reportes</a></li>
             @endif

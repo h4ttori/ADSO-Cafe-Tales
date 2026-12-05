@@ -8,6 +8,7 @@ use App\Support\Autorizacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class MensajeController extends Controller
@@ -81,7 +82,61 @@ class MensajeController extends Controller
         ]);
     }
 
-    public function conversacion(Usuario $usuario): View { abort(501); }
+    public function conversacion(int $usuario): View
+    {
+        // $usuario se recibe como id (int), no como binding implícito de
+        // Eloquent: el binding implícito lanza su propio 404 por su cuenta
+        // en cuanto el id no existe, ANTES de que el método del controlador
+        // (y por tanto este guard de permiso) llegue a ejecutarse. Resolver
+        // el modelo a mano aquí asegura que el 403 por falta de MSG_ATENDER
+        // siempre gane, sin importar si el id de destino existe o no.
+        $this->requierePermiso('MSG_ATENDER');
 
-    public function bandeja(): View { abort(501); }
+        $usuario = Usuario::find($usuario);
+
+        abort_if($usuario === null || ! $usuario->esCliente(), 404);
+
+        Mensaje::where('hilo_usuario_id', $usuario->id)
+            ->whereNull('destinatario_id')
+            ->where('leido', false)
+            ->update(['leido' => true]);
+
+        $mensajes = Mensaje::with('remitente')
+            ->where('hilo_usuario_id', $usuario->id)
+            ->orderBy('fecha')
+            ->get();
+
+        return view('mensajes.conversacion', [
+            'mensajes' => $mensajes,
+            'accionEnviar' => route('mensajes.enviar'),
+            'hiloUsuarioIdParaForm' => $usuario->id,
+        ]);
+    }
+
+    public function bandeja(): View
+    {
+        $this->requierePermiso('MSG_ATENDER');
+
+        $conversaciones = DB::select(<<<SQL
+            SELECT t.hilo_usuario_id,
+                   u.nombre    AS nombre_cliente,
+                   t.contenido AS ultimo_mensaje,
+                   t.fecha     AS ultima_fecha,
+                   (SELECT COUNT(*) FROM mensajes x
+                     WHERE x.hilo_usuario_id = t.hilo_usuario_id
+                       AND x.destinatario_id IS NULL
+                       AND x.leido = false) AS no_leidos
+            FROM (
+                SELECT m.*,
+                       ROW_NUMBER() OVER (PARTITION BY m.hilo_usuario_id
+                                          ORDER BY m.fecha DESC, m.id DESC) AS rn
+                FROM mensajes m
+            ) t
+            JOIN usuarios u ON u.id = t.hilo_usuario_id
+            WHERE t.rn = 1
+            ORDER BY t.fecha DESC
+        SQL);
+
+        return view('mensajes.bandeja', compact('conversaciones'));
+    }
 }

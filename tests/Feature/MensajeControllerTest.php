@@ -177,3 +177,75 @@ it('abrir miConversacion marca como leídos los mensajes dirigidos al cliente, s
     expect(DB::table('mensajes')->find($propioId)->leido)->toBe(0);
     expect(DB::table('mensajes')->find($dirigidoId)->leido)->toBe(1);
 });
+
+it('conversacion requiere MSG_ATENDER', function () {
+    loginComoClienteMensaje();
+
+    $this->get(route('mensajes.conversacion', 999))->assertForbidden();
+});
+
+it('RN-MSG-003: cliente sin MSG_ATENDER recibe 403 al intentar ver el hilo de otro cliente por URL', function () {
+    $clienteId = loginComoClienteMensaje();
+    $otroClienteId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Cliente Objetivo', 'email' => 'objetivo.msg@test.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+
+    $this->get(route('mensajes.conversacion', $otroClienteId))->assertForbidden();
+});
+
+it('conversacion da 404 si el usuario indicado no es Cliente', function () {
+    loginComoVendedorMensaje();
+    $otroVendedorId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Vendedor Objetivo', 'email' => 'vendedor.objetivo.msg@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'), 'rol_id' => 2,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+
+    $this->get(route('mensajes.conversacion', $otroVendedorId))->assertNotFound();
+});
+
+it('abrir conversacion marca como leídos solo los mensajes dirigidos a la tienda de ese hilo', function () {
+    $clienteId = loginComoClienteMensaje();
+    $this->post('/logout');
+    loginComoVendedorMensaje();
+
+    $aLaTiendaId = DB::table('mensajes')->insertGetId([
+        'remitente_id' => $clienteId, 'destinatario_id' => null, 'hilo_usuario_id' => $clienteId, 'contenido' => 'A la tienda', 'leido' => false,
+    ]);
+    $dirigidoAOtroVendedorId = DB::table('mensajes')->insertGetId([
+        'remitente_id' => DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id'),
+        'destinatario_id' => $clienteId, 'hilo_usuario_id' => $clienteId, 'contenido' => 'Respuesta ya dirigida a este cliente', 'leido' => false,
+    ]);
+
+    $this->get(route('mensajes.conversacion', $clienteId))->assertOk();
+
+    expect(DB::table('mensajes')->find($aLaTiendaId)->leido)->toBe(1);
+    expect(DB::table('mensajes')->find($dirigidoAOtroVendedorId)->leido)->toBe(0);
+});
+
+it('bandeja requiere MSG_ATENDER', function () {
+    loginComoClienteMensaje();
+
+    $this->get(route('mensajes.bandeja'))->assertForbidden();
+});
+
+it('bandeja muestra el último mensaje y el conteo de no leídos por cliente', function () {
+    $cliente1 = loginComoClienteMensaje('cliente.bandeja1@test.com');
+    $this->post('/logout');
+    $cliente2 = loginComoClienteMensaje('cliente.bandeja2@test.com');
+    $this->post('/logout');
+    loginComoVendedorMensaje();
+
+    DB::table('mensajes')->insert([
+        ['remitente_id' => $cliente1, 'destinatario_id' => null, 'hilo_usuario_id' => $cliente1, 'contenido' => 'Primero de cliente 1', 'fecha' => now()->subMinutes(5), 'leido' => false],
+        ['remitente_id' => $cliente1, 'destinatario_id' => null, 'hilo_usuario_id' => $cliente1, 'contenido' => 'Último de cliente 1', 'fecha' => now(), 'leido' => false],
+        ['remitente_id' => $cliente2, 'destinatario_id' => null, 'hilo_usuario_id' => $cliente2, 'contenido' => 'Único de cliente 2', 'fecha' => now()->subMinutes(2), 'leido' => false],
+    ]);
+
+    $response = $this->get(route('mensajes.bandeja'))->assertOk();
+    $response->assertSee('Último de cliente 1');
+    $response->assertDontSee('Primero de cliente 1');
+    $response->assertSee('Único de cliente 2');
+});

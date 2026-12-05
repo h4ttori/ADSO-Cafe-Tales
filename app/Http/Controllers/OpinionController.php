@@ -68,6 +68,15 @@ class OpinionController extends Controller
         return redirect()->back()->with('exito', 'Opinión desactivada.');
     }
 
+    public function reactivar(Opinion $opinion): RedirectResponse
+    {
+        $this->requierePermiso('OPI_MODERAR');
+
+        $opinion->update(['estado' => 'activo']);
+
+        return redirect()->back()->with('exito', 'Opinión reactivada.');
+    }
+
     public function moderacion(): View
     {
         $this->requierePermiso('OPI_MODERAR');

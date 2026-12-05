@@ -34,6 +34,11 @@
                             @csrf
                             <button type="submit" class="btn btn-outline-danger btn-sm">Desactivar</button>
                         </form>
+                        @else
+                        <form method="POST" action="{{ route('opiniones.reactivar', $opinion) }}" class="d-inline">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-success btn-sm">Reactivar</button>
+                        </form>
                         @endif
                     </td>
                 </tr>

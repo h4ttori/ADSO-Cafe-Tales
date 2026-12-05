@@ -116,6 +116,7 @@ Route::middleware(['auth', 'zona:cliente'])->group(function () {
     Route::post('catalogo/{producto}/opinar', [OpinionController::class, 'guardar'])->name('opiniones.guardar');
     Route::get('mis-opiniones', [OpinionController::class, 'mias'])->name('opiniones.mias');
     Route::post('opiniones/{opinion}/desactivar', [OpinionController::class, 'desactivar'])->name('opiniones.desactivar');
+    Route::post('opiniones/{opinion}/reactivar', [OpinionController::class, 'reactivar'])->name('opiniones.reactivar');
     Route::get('opiniones/moderacion', [OpinionController::class, 'moderacion'])->name('opiniones.moderacion');
 });
 

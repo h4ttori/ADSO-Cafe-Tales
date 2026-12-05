@@ -282,3 +282,43 @@ it('admin ve en moderación tanto opiniones activas como inactivas', function ()
     $response->assertSee('Opinión activa en moderación.');
     $response->assertSee('Opinión inactiva en moderación.');
 });
+
+it('admin con OPI_MODERAR puede reactivar una opinión desactivada', function () {
+    $autorId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Autor Reactivar', 'email' => 'autor.reactivar@test.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $producto = crearProductoParaOpinion();
+
+    $opinionId = DB::table('opiniones')->insertGetId([
+        'producto_id' => $producto->id, 'usuario_id' => $autorId,
+        'calificacion' => 3, 'comentario' => 'Opinión desactivada por error.',
+        'fecha' => now(), 'estado' => 'inactivo',
+    ]);
+
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $this->post(route('opiniones.reactivar', $opinionId))->assertRedirect();
+    expect(DB::table('opiniones')->find($opinionId)->estado)->toBe('activo');
+});
+
+it('cliente sin OPI_MODERAR no puede reactivar opiniones', function () {
+    $autorId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Autor Reactivar Dos', 'email' => 'autor.reactivar2@test.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $producto = crearProductoParaOpinion();
+
+    $opinionId = DB::table('opiniones')->insertGetId([
+        'producto_id' => $producto->id, 'usuario_id' => $autorId,
+        'calificacion' => 3, 'comentario' => 'Opinión que nadie puede reactivar.',
+        'fecha' => now(), 'estado' => 'inactivo',
+    ]);
+
+    loginComoClienteOpinion('intento.reactivar@test.com');
+
+    $this->post(route('opiniones.reactivar', $opinionId))->assertForbidden();
+    expect(DB::table('opiniones')->find($opinionId)->estado)->toBe('inactivo');
+});

@@ -107,6 +107,9 @@ class InsigniaController extends Controller
         $nuevoEstado = $datos['accion'] === 'aprobar' ? 'aprobada' : 'rechazada';
 
         DB::transaction(function () use ($solicitud, $nuevoEstado, $datos) {
+            // UPDATE condicionado a estado='pendiente' (no $solicitud->update())
+            // para detectar si otro admin ya la resolvió entre el route-model-binding
+            // y este punto: si afecta 0 filas, la solicitud ya no está pendiente.
             $filasActualizadas = SolicitudInsignia::where('id', $solicitud->id)
                 ->where('estado', 'pendiente')
                 ->update([

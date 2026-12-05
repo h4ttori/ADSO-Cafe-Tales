@@ -260,3 +260,18 @@ it('cliente sin INS_APROBAR no puede resolver solicitudes', function () {
         'accion' => 'aprobar',
     ])->assertForbidden();
 });
+
+it('resolver con accion inválida da 422 sin cambiar nada', function () {
+    $clienteId = loginComoClienteInsignia();
+    $solicitudId = crearSolicitudInsignia($clienteId);
+
+    $this->post('/logout');
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $this->post(route('insignia.resolver', $solicitudId), [
+        'accion' => 'eliminar',
+    ])->assertSessionHasErrors('accion');
+
+    expect(DB::table('solicitudes_insignia')->find($solicitudId)->estado)->toBe('pendiente');
+    expect(DB::table('usuarios')->find($clienteId)->insignia_barista)->toBe(0);
+});

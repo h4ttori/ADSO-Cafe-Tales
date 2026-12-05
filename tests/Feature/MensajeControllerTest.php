@@ -288,3 +288,22 @@ it('el badge de no leídos en el menú muestra el conteo correcto y desaparece e
     $response = $this->get(route('catalogo.index'))->assertOk();
     $response->assertSee('Mi conversación (1)');
 });
+
+it('el badge de "Mensajes" del comerciante también muestra el conteo correcto y desaparece en cero', function () {
+    $clienteId = loginComoClienteMensaje();
+    $this->post('/logout');
+    loginComoVendedorMensaje();
+
+    // Sin mensajes a la tienda: "Mensajes" aparece sin contador.
+    $response = $this->get(route('catalogo.index'))->assertOk();
+    $response->assertSee('Mensajes');
+    $response->assertDontSee('Mensajes (');
+
+    DB::table('mensajes')->insert([
+        'remitente_id' => $clienteId, 'destinatario_id' => null, 'hilo_usuario_id' => $clienteId,
+        'contenido' => 'Mensaje a la tienda sin leer', 'leido' => false,
+    ]);
+
+    $response = $this->get(route('catalogo.index'))->assertOk();
+    $response->assertSee('Mensajes (1)');
+});

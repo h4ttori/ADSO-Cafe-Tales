@@ -249,3 +249,36 @@ it('mis opiniones no muestra el botón Desactivar para una opinión ya inactiva'
         ->assertOk()
         ->assertDontSee('Desactivar');
 });
+
+it('moderacion requiere OPI_MODERAR', function () {
+    loginComoClienteOpinion();
+
+    $this->get(route('opiniones.moderacion'))->assertForbidden();
+});
+
+it('admin ve en moderación tanto opiniones activas como inactivas', function () {
+    $autorId = DB::table('usuarios')->insertGetId([
+        'nombre' => 'Autor Moderacion', 'email' => 'autor.listado@test.com',
+        'password_hash' => bcrypt('Cliente2026!'), 'rol_id' => 3,
+        'estado' => 'activo', 'created_at' => now(),
+    ]);
+    $producto = crearProductoParaOpinion();
+
+    DB::table('opiniones')->insert([
+        'producto_id' => $producto->id, 'usuario_id' => $autorId,
+        'calificacion' => 5, 'comentario' => 'Opinión activa en moderación.',
+        'fecha' => now(), 'estado' => 'activo',
+    ]);
+    $productoB = crearProductoParaOpinion(['nombre' => 'Café Inactivo Mod', 'codigo' => 'OPI-MOD-INACT']);
+    DB::table('opiniones')->insert([
+        'producto_id' => $productoB->id, 'usuario_id' => $autorId,
+        'calificacion' => 1, 'comentario' => 'Opinión inactiva en moderación.',
+        'fecha' => now(), 'estado' => 'inactivo',
+    ]);
+
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $response = $this->get(route('opiniones.moderacion'))->assertOk();
+    $response->assertSee('Opinión activa en moderación.');
+    $response->assertSee('Opinión inactiva en moderación.');
+});

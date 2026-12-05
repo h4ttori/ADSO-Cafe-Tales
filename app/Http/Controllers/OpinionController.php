@@ -68,5 +68,14 @@ class OpinionController extends Controller
         return redirect()->back()->with('exito', 'Opinión desactivada.');
     }
 
-    public function moderacion(): View { abort(501); }
+    public function moderacion(): View
+    {
+        $this->requierePermiso('OPI_MODERAR');
+
+        $opiniones = Opinion::with(['producto', 'usuario'])
+            ->orderByDesc('fecha')
+            ->get();
+
+        return view('opiniones.moderacion', compact('opiniones'));
+    }
 }

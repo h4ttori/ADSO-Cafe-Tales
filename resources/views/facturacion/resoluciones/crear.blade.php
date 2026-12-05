@@ -8,6 +8,18 @@
     <form method="POST" action="{{ route('facturacion.resoluciones.guardar') }}">
         @csrf
         <div class="mb-3">
+            <label class="form-label">Vendedor</label>
+            <select name="vendedor_id" class="form-select @error('vendedor_id') is-invalid @enderror" required>
+                <option value="">Seleccione…</option>
+                @foreach($vendedores as $vendedor)
+                    <option value="{{ $vendedor->id }}" @selected(old('vendedor_id') == $vendedor->id)>
+                        {{ $vendedor->nombre }} ({{ $vendedor->rol->nombre }})
+                    </option>
+                @endforeach
+            </select>
+            @error('vendedor_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-3">
             <label class="form-label">Número de resolución DIAN</label>
             <input type="text" name="numero" class="form-control @error('numero') is-invalid @enderror"
                    value="{{ old('numero') }}" required>

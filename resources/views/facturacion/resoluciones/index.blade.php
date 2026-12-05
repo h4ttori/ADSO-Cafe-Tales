@@ -18,7 +18,7 @@
         <table class="table table-sm table-bordered">
             <thead class="table-light">
                 <tr>
-                    <th>Número</th><th>Prefijo</th><th>Rango</th>
+                    <th>Vendedor</th><th>Número</th><th>Prefijo</th><th>Rango</th>
                     <th>Usados / Disponibles</th><th>Vigencia</th>
                     <th>Estado</th><th></th>
                 </tr>
@@ -26,6 +26,7 @@
             <tbody>
                 @foreach($resoluciones as $res)
                 <tr>
+                    <td>{{ $res->vendedor->nombre }}</td>
                     <td>{{ $res->numero }}</td>
                     <td><code>{{ $res->prefijo }}</code></td>
                     <td>{{ $res->rango_desde }} – {{ $res->rango_hasta }}</td>

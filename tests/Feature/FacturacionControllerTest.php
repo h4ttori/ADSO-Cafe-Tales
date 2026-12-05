@@ -74,10 +74,11 @@ it('admin puede ver listado de resoluciones', function () {
     $this->get('/facturacion/resoluciones')->assertOk()->assertSee('Resoluciones');
 });
 
-it('admin puede crear resolución válida', function () {
+it('admin puede crear resolución válida para sí mismo', function () {
     $vendedorId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
 
     $this->post('/facturacion/resoluciones', [
+        'vendedor_id' => $vendedorId,
         'numero'      => 'RES-001',
         'prefijo'     => 'FT',
         'rango_desde' => 1,
@@ -94,8 +95,61 @@ it('admin puede crear resolución válida', function () {
     )->toBeTrue();
 });
 
-it('no se puede crear resolución con rango_hasta menor que rango_desde', function () {
+it('admin puede crear una resolución para un Vendedor real, no solo para sí mismo', function () {
+    $vendedorId = DB::table('usuarios')->insertGetId([
+        'nombre'        => 'Vendedor Resolución',
+        'email'         => 'vendedor.resolucion@test.com',
+        'password_hash' => bcrypt('Vendedor2026!'),
+        'rol_id'        => 2,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+
     $this->post('/facturacion/resoluciones', [
+        'vendedor_id' => $vendedorId,
+        'numero'      => 'RES-VEND-001',
+        'prefijo'     => 'FT',
+        'rango_desde' => 1,
+        'rango_hasta' => 1000,
+        'fecha_desde' => '2026-01-01',
+        'fecha_hasta' => '2026-12-31',
+    ])->assertRedirect('/facturacion/resoluciones');
+
+    expect(DB::table('resoluciones_facturacion')
+        ->where('numero', 'RES-VEND-001')
+        ->where('vendedor_id', $vendedorId)
+        ->exists()
+    )->toBeTrue();
+});
+
+it('no se puede crear una resolución para un usuario sin VTA_REGISTRAR', function () {
+    $clienteId = DB::table('usuarios')->insertGetId([
+        'nombre'        => 'Cliente Sin Venta',
+        'email'         => 'cliente.sinventa@test.com',
+        'password_hash' => bcrypt('Cliente2026!'),
+        'rol_id'        => 3,
+        'estado'        => 'activo',
+        'created_at'    => now(),
+    ]);
+
+    $this->post('/facturacion/resoluciones', [
+        'vendedor_id' => $clienteId,
+        'numero'      => 'RES-CLI-001',
+        'prefijo'     => 'FT',
+        'rango_desde' => 1,
+        'rango_hasta' => 1000,
+        'fecha_desde' => '2026-01-01',
+        'fecha_hasta' => '2026-12-31',
+    ])->assertSessionHasErrors('vendedor_id');
+
+    expect(DB::table('resoluciones_facturacion')->where('numero', 'RES-CLI-001')->exists())->toBeFalse();
+});
+
+it('no se puede crear resolución con rango_hasta menor que rango_desde', function () {
+    $vendedorId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+
+    $this->post('/facturacion/resoluciones', [
+        'vendedor_id' => $vendedorId,
         'numero'      => 'RES-002',
         'prefijo'     => 'FE',
         'rango_desde' => 500,
@@ -107,7 +161,10 @@ it('no se puede crear resolución con rango_hasta menor que rango_desde', functi
 
 it('no se puede crear resolución con prefijo duplicado para el mismo vendedor', function () {
     // El seeder ya insertó una resolución con prefijo='FE' para admin
+    $vendedorId = DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id');
+
     $this->post('/facturacion/resoluciones', [
+        'vendedor_id' => $vendedorId,
         'numero'      => 'RES-DUP',
         'prefijo'     => 'FE',
         'rango_desde' => 2000,

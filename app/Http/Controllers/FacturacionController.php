@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Empresa;
 use App\Models\Resolucion;
+use App\Models\Usuario;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -41,29 +41,54 @@ class FacturacionController extends Controller
     public function resoluciones(): View
     {
         $this->requierePermiso('RES_ADMINISTRAR');
-        $resoluciones = Resolucion::where('vendedor_id', Auth::id())
+
+        // RES_ADMINISTRAR solo lo tiene el Administrador (BR-Facturación:
+        // "Vendedor: Ninguno... no la configura"), así que esta pantalla es
+        // de administración central, no de autoservicio — debe ver y
+        // gestionar las resoluciones de TODOS los vendedores, no solo las
+        // propias.
+        $resoluciones = Resolucion::with('vendedor')
             ->orderByDesc('id')
             ->get();
+
         return view('facturacion.resoluciones.index', compact('resoluciones'));
+    }
+
+    private function vendedoresDisponibles()
+    {
+        // "Vendedor" (RN-FAC-009) es cualquier usuario cuyo rol tenga
+        // VTA_REGISTRAR, no solo el rol llamado "Vendedor" — el Administrador
+        // también puede facturar y por tanto también puede necesitar una
+        // resolución propia.
+        return Usuario::with('rol')
+            ->whereHas('rol.permisos', fn ($query) => $query->where('codigo', 'VTA_REGISTRAR'))
+            ->orderBy('nombre')
+            ->get();
     }
 
     public function crearResolucion(): View
     {
         $this->requierePermiso('RES_ADMINISTRAR');
-        return view('facturacion.resoluciones.crear');
+
+        $vendedores = $this->vendedoresDisponibles();
+
+        return view('facturacion.resoluciones.crear', compact('vendedores'));
     }
 
     public function guardarResolucion(Request $request): RedirectResponse
     {
         $this->requierePermiso('RES_ADMINISTRAR');
 
+        $idsVendedores = $this->vendedoresDisponibles()->pluck('id');
+
         $datos = $request->validate([
+            'vendedor_id' => ['required', 'integer', Rule::in($idsVendedores)],
             'numero'      => ['required', 'string', 'max:30', 'unique:resoluciones_facturacion,numero'],
             'prefijo'     => [
                 'required',
                 'string',
                 'max:10',
-                Rule::unique('resoluciones_facturacion', 'prefijo')->where('vendedor_id', Auth::id()),
+                Rule::unique('resoluciones_facturacion', 'prefijo')->where('vendedor_id', $request->input('vendedor_id')),
             ],
             'rango_desde' => ['required', 'integer', 'min:1'],
             'rango_hasta' => ['required', 'integer', 'min:1', 'gte:rango_desde'],
@@ -73,7 +98,6 @@ class FacturacionController extends Controller
 
         Resolucion::create([
             ...$datos,
-            'vendedor_id'        => Auth::id(),
             'consecutivo_actual' => $datos['rango_desde'] - 1,
             'estado'             => 'activa',
         ]);

@@ -270,3 +270,21 @@ it('bandeja desempata por id DESC cuando dos mensajes del mismo hilo comparten f
     $response->assertSee('Insertado después, id mayor');
     $response->assertDontSee('Insertado primero, id menor');
 });
+
+it('el badge de no leídos en el menú muestra el conteo correcto y desaparece en cero', function () {
+    $clienteId = loginComoClienteMensaje();
+
+    // Sin mensajes: "Mi conversación" aparece sin contador.
+    $response = $this->get(route('catalogo.index'))->assertOk();
+    $response->assertSee('Mi conversación');
+    $response->assertDontSee('Mi conversación (');
+
+    DB::table('mensajes')->insert([
+        'remitente_id' => DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id'),
+        'destinatario_id' => $clienteId, 'hilo_usuario_id' => $clienteId,
+        'contenido' => 'Mensaje sin leer', 'leido' => false,
+    ]);
+
+    $response = $this->get(route('catalogo.index'))->assertOk();
+    $response->assertSee('Mi conversación (1)');
+});

@@ -28,6 +28,22 @@
             @if (\App\Support\Autorizacion::tienePermiso('INS_APROBAR'))
                 <li class="nav-item"><a class="nav-link" href="{{ route('insignia.revisar') }}">Revisar solicitudes</a></li>
             @endif
+            @if (\App\Support\Autorizacion::tienePermiso('MSG_ESCRIBIR'))
+                @php($noLeidosCliente = \App\Models\Mensaje::noLeidosPara(auth()->id(), esComerciante: false))
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('mensajes.mi-conversacion') }}">
+                        Mi conversación @if($noLeidosCliente > 0)({{ $noLeidosCliente }})@endif
+                    </a>
+                </li>
+            @endif
+            @if (\App\Support\Autorizacion::tienePermiso('MSG_ATENDER'))
+                @php($noLeidosTienda = \App\Models\Mensaje::noLeidosPara(auth()->id(), esComerciante: true))
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('mensajes.bandeja') }}">
+                        Mensajes @if($noLeidosTienda > 0)({{ $noLeidosTienda }})@endif
+                    </a>
+                </li>
+            @endif
             @if (\App\Support\Autorizacion::tienePermiso('RPT_VER'))
                 <li class="nav-item"><a class="nav-link" href="{{ url('/reportes') }}">Reportes</a></li>
             @endif

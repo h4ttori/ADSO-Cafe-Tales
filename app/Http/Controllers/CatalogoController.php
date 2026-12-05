@@ -17,7 +17,8 @@ class CatalogoController extends Controller
             ->selectRaw('producto_id, AVG(calificacion) as promedio')
             ->pluck('promedio', 'producto_id');
 
-        $productos = Producto::where('estado', 'activo')
+        $productos = Producto::with('etiquetas')
+            ->where('estado', 'activo')
             ->orderBy('nombre')
             ->get()
             ->each(fn (Producto $producto) => $producto->promedio = $promedios->get($producto->id));
@@ -52,7 +53,7 @@ class CatalogoController extends Controller
             ->where('usuario_id', Auth::id())
             ->first();
 
-        $producto->load(['categoria', 'finca']);
+        $producto->load(['categoria', 'finca', 'etiquetas']);
 
         return view('catalogo.ficha', compact('producto', 'opiniones', 'promedio', 'miOpinion'));
     }

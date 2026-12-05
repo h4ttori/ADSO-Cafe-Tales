@@ -127,3 +127,46 @@ it('la ficha muestra "Barista verificado" solo para autores con la insignia', fu
     // "Barista verificado" debe aparecer exactamente una vez (junto al autor que sí tiene la insignia)
     expect(substr_count($html, 'Barista verificado'))->toBe(1);
 });
+
+it('el listado del catálogo carga las etiquetas de varios productos en una sola consulta (sin N+1)', function () {
+    // Dos productos a propósito: con un solo producto, una consulta por
+    // producto y una consulta eager-load dan el mismo conteo (1) — el test
+    // no distinguiría N+1 de un eager load real. Con dos, lazy-load
+    // produciría 2 consultas a producto_etiquetas y eager-load solo 1.
+    // El seeder base ya crea un tipo_etiqueta 'Proceso' (nombre es UNIQUE):
+    // se reutiliza en vez de insertarlo de nuevo.
+    $tipoId = DB::table('tipos_etiqueta')->where('nombre', 'Proceso')->value('id');
+    $etiquetaId = DB::table('etiquetas')->insertGetId([
+        'tipo_etiqueta_id' => $tipoId, 'nombre' => 'Lavado', 'estado' => 'activo',
+    ]);
+
+    $producto1 = crearProductoParaCatalogo(['codigo' => 'CAT-N1']);
+    $producto2 = crearProductoParaCatalogo(['codigo' => 'CAT-N2', 'nombre' => 'Café Catálogo 2']);
+    DB::table('producto_etiquetas')->insert([
+        ['producto_id' => $producto1->id, 'etiqueta_id' => $etiquetaId],
+        ['producto_id' => $producto2->id, 'etiqueta_id' => $etiquetaId],
+    ]);
+
+    DB::enableQueryLog();
+    $this->get('/catalogo')->assertOk();
+    $consultas = DB::getQueryLog();
+    DB::disableQueryLog();
+
+    $consultasEtiquetas = collect($consultas)->filter(fn ($q) => str_contains($q['query'], 'producto_etiquetas'));
+    expect($consultasEtiquetas)->toHaveCount(1);
+});
+
+it('la ficha carga las etiquetas del producto', function () {
+    $producto = crearProductoParaCatalogo();
+    // El seeder base ya crea un tipo_etiqueta 'Perfil de tueste' (nombre es
+    // UNIQUE): se reutiliza en vez de insertarlo de nuevo.
+    $tipoId = DB::table('tipos_etiqueta')->where('nombre', 'Perfil de tueste')->value('id');
+    $etiquetaId = DB::table('etiquetas')->insertGetId([
+        'tipo_etiqueta_id' => $tipoId, 'nombre' => 'Tueste medio', 'estado' => 'activo',
+    ]);
+    DB::table('producto_etiquetas')->insert(['producto_id' => $producto->id, 'etiqueta_id' => $etiquetaId]);
+
+    $response = $this->get("/catalogo/{$producto->id}");
+    $response->assertOk();
+    expect($response->viewData('producto')->etiquetas->pluck('nombre')->all())->toBe(['Tueste medio']);
+});

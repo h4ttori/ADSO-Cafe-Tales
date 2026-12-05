@@ -249,3 +249,24 @@ it('bandeja muestra el último mensaje y el conteo de no leídos por cliente', f
     $response->assertDontSee('Primero de cliente 1');
     $response->assertSee('Único de cliente 2');
 });
+
+it('bandeja desempata por id DESC cuando dos mensajes del mismo hilo comparten fecha', function () {
+    $clienteId = loginComoClienteMensaje();
+    $this->post('/logout');
+    loginComoVendedorMensaje();
+
+    $mismaFecha = now();
+    $primerId = DB::table('mensajes')->insertGetId([
+        'remitente_id' => $clienteId, 'destinatario_id' => null, 'hilo_usuario_id' => $clienteId,
+        'contenido' => 'Insertado primero, id menor', 'fecha' => $mismaFecha, 'leido' => false,
+    ]);
+    $segundoId = DB::table('mensajes')->insertGetId([
+        'remitente_id' => $clienteId, 'destinatario_id' => null, 'hilo_usuario_id' => $clienteId,
+        'contenido' => 'Insertado después, id mayor', 'fecha' => $mismaFecha, 'leido' => false,
+    ]);
+    expect($segundoId)->toBeGreaterThan($primerId);
+
+    $response = $this->get(route('mensajes.bandeja'))->assertOk();
+    $response->assertSee('Insertado después, id mayor');
+    $response->assertDontSee('Insertado primero, id menor');
+});

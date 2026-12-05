@@ -180,3 +180,35 @@ descrito aquí — solo difiere el nombre del CHECK de calificación
 (`ck_opiniones_califica` en la migración real vs. `ck_opiniones_calificacion`
 en este documento), sin impacto funcional. No se crea ninguna migración
 nueva; el plan de implementación se ajustó para reflejarlo.
+
+## Corrección post-aprobación — revisión final (2026-12-04)
+
+> Este documento ya fue aprobado; esta sección se **agrega**, no reemplaza
+> nada del cuerpo original.
+
+La revisión final de todo el módulo (tras las 6 tareas) encontró que la
+spec prometía un botón "reactivar" en moderación (ver sección "Vistas")
+que nunca se implementó — un Administrador que desactivaba una opinión no
+tenía forma de deshacerlo. **Corregido**: se agregó
+`OpinionController::reactivar()` (solo `OPI_MODERAR`, sin
+`autorizarPropietario`, porque es exclusivamente una acción de moderador —
+el camino del autor para "reactivar" sigue siendo editar su opinión, que
+ya la reactiva vía `updateOrCreate`) y el botón correspondiente en
+`moderacion.blade.php`.
+
+Dos límites quedan deliberadamente diferidos, documentados aquí para que
+una sesión futura no los confunda con un olvido:
+
+1. **Sin paginación en `mias()` y `moderacion()`**: ambos usan `get()`,
+   no `paginate()`, a diferencia de `VentaController::index()` y
+   `misCompras()`, que sí paginan listados análogos. Aceptable hoy (una
+   sola cafetería, volumen bajo de opiniones); si el volumen crece,
+   agregar paginación a estos dos métodos en una spec/plan nuevo con
+   fecha posterior — no reabrir este documento.
+2. **Sin auditoría de quién desactivó/reactivó una opinión ni por qué**:
+   `opiniones` no tiene columnas `desactivado_por`/`motivo`. Un
+   Administrador revisando moderación no puede distinguir una opinión que
+   el propio autor desactivó de una que un moderador retiró por contenido
+   inapropiado. Si se necesita ese rastro, agregarlo también vía una
+   spec/plan nuevo (columnas nullable + registrar `Auth::id()` en
+   `desactivar()`/`reactivar()`), no reabriendo este documento.

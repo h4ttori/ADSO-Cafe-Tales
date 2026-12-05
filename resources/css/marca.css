@@ -67,3 +67,94 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
   --bs-btn-color: #fff;
   --bs-btn-border-color: #fff;
 }
+
+/* ── Catálogo — estilo "Bloom" (ver docs/superpowers/specs/
+   2026-12-05-catalogo-estilo-bloom-design.md) ──────────────────────── */
+
+.catalogo-img-wrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: .5rem .5rem 0 0;
+  background: linear-gradient(135deg, #C98A3E 0%, #8B4F3A 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+}
+
+.catalogo-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.catalogo-size-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(43, 33, 28, .65);
+  color: #FFFBF6;
+  font-size: .7rem;
+  font-weight: 600;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  letter-spacing: .02em;
+}
+
+.catalogo-overlay-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translate(-50%, 10px);
+  background: #FFFBF6;
+  color: #2B211C;
+  border: none;
+  border-radius: 999px;
+  padding: .4rem 1rem;
+  font-size: .8rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: all .2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+  text-decoration: none;
+}
+
+.catalogo-img-wrap:hover .catalogo-overlay-btn {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.catalogo-rating-badge {
+  display: inline-block;
+  background: #F2E8DC;
+  color: #6B5B4F;
+  font-size: .72rem;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+}
+
+.catalogo-tag-row {
+  display: flex;
+  gap: .35rem;
+  flex-wrap: wrap;
+}
+
+.catalogo-tag {
+  font-size: .68rem;
+  border: 1px solid #E6D4BF;
+  color: #6B5B4F;
+  padding: .12rem .5rem;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.catalogo-price {
+  color: #8B4F3A;
+  font-weight: 700;
+}
+
+.catalogo-unit {
+  color: #6B5B4F;
+  font-size: .78rem;
+}

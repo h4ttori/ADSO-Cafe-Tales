@@ -40,6 +40,7 @@ class OpinionController extends Controller
 
         return redirect()->route('catalogo.show', $producto)->with('exito', 'Tu opinión fue guardada.');
     }
+
     public function mias(): View { abort(501); }
     public function desactivar(Request $request, Opinion $opinion): RedirectResponse { abort(501); }
     public function moderacion(): View { abort(501); }

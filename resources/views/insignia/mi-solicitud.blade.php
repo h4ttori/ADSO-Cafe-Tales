@@ -16,7 +16,10 @@
         <p class="text-muted">Todavía no has solicitado la insignia de barista.</p>
         <a href="{{ route('insignia.solicitar') }}" class="btn btn-primary btn-sm">Solicitar insignia</a>
     @else
-        @unless($solicitudes->contains(fn ($s) => in_array($s->estado, ['pendiente', 'aprobada'])))
+        {{-- Solo importa el estado de la solicitud MÁS RECIENTE (la lista ya
+             viene ordenada por fecha_solicitud desc) — no si alguna vez hubo
+             una pendiente/aprobada en el historial. --}}
+        @unless(in_array($solicitudes->first()->estado, ['pendiente', 'aprobada']))
             <a href="{{ route('insignia.solicitar') }}" class="btn btn-primary btn-sm mb-3">Solicitar de nuevo</a>
         @endunless
 

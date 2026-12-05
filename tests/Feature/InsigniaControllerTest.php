@@ -122,3 +122,46 @@ it('mi-solicitud muestra el historial completo del usuario autenticado', functio
     $response->assertSee('Experiencia insuficiente.');
     $response->assertDontSee('Solicitud de otro cliente, no debe aparecer.');
 });
+
+it('mi-solicitud sin ninguna solicitud no muestra "Solicitar de nuevo"', function () {
+    loginComoClienteInsignia();
+
+    $this->get(route('insignia.mi-solicitud'))
+        ->assertOk()
+        ->assertDontSee('Solicitar de nuevo');
+});
+
+it('mi-solicitud con solicitud pendiente oculta "Solicitar de nuevo"', function () {
+    $clienteId = loginComoClienteInsignia();
+    crearSolicitudInsignia($clienteId);
+
+    $this->get(route('insignia.mi-solicitud'))
+        ->assertOk()
+        ->assertDontSee('Solicitar de nuevo');
+});
+
+it('mi-solicitud con solicitud aprobada oculta "Solicitar de nuevo"', function () {
+    $clienteId = loginComoClienteInsignia();
+    crearSolicitudInsignia($clienteId, [
+        'estado' => 'aprobada',
+        'revisado_por' => DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id'),
+        'fecha_resolucion' => now(),
+    ]);
+
+    $this->get(route('insignia.mi-solicitud'))
+        ->assertOk()
+        ->assertDontSee('Solicitar de nuevo');
+});
+
+it('mi-solicitud con solicitud rechazada muestra "Solicitar de nuevo"', function () {
+    $clienteId = loginComoClienteInsignia();
+    crearSolicitudInsignia($clienteId, [
+        'estado' => 'rechazada',
+        'revisado_por' => DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id'),
+        'fecha_resolucion' => now(),
+    ]);
+
+    $this->get(route('insignia.mi-solicitud'))
+        ->assertOk()
+        ->assertSee('Solicitar de nuevo');
+});

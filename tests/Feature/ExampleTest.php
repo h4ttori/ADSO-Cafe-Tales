@@ -8,12 +8,12 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * '/' now requires authentication (see LoginController), so a guest is redirected to login.
+     * '/' is public (home page) so a guest gets it directly, no redirect.
      */
-    public function test_the_application_redirects_guests_to_login(): void
+    public function test_a_guest_can_see_the_public_homepage(): void
     {
         $response = $this->get('/');
 
-        $response->assertRedirect('/login');
+        $response->assertOk();
     }
 }

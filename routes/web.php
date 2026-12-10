@@ -29,7 +29,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])->name('logout')->mid
 Route::get('/registro', [RegistroController::class, 'create'])->name('registro')->middleware('guest');
 Route::post('/registro', [RegistroController::class, 'store'])->name('registro.store')->middleware(['guest', 'throttle:5,1']);
 
-Route::get('/', fn () => view('inicio'))->middleware('auth');
+Route::get('/', fn () => view('inicio'));
 
 Route::middleware(['auth', 'zona:personal'])->group(function () {
     Route::get('/fincas', [FincaController::class, 'index'])->name('fincas.index');
@@ -109,11 +109,12 @@ Route::middleware(['auth', 'zona:personal'])->prefix('reportes')->name('reportes
     Route::get('ventas-vs-entradas', [ReporteController::class, 'ventasVsEntradas'])->name('ventas-vs-entradas');
 });
 
-// OPI — Catálogo público y Opiniones (zona:cliente)
-Route::middleware(['auth', 'zona:cliente'])->group(function () {
-    Route::get('catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
-    Route::get('catalogo/{producto}', [CatalogoController::class, 'show'])->name('catalogo.show');
+// Catálogo público — sin login
+Route::get('catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
+Route::get('catalogo/{producto}', [CatalogoController::class, 'show'])->name('catalogo.show');
 
+// OPI — Opiniones (zona:cliente)
+Route::middleware(['auth', 'zona:cliente'])->group(function () {
     Route::get('catalogo/{producto}/opinar', [OpinionController::class, 'formulario'])->name('opiniones.formulario');
     Route::post('catalogo/{producto}/opinar', [OpinionController::class, 'guardar'])->name('opiniones.guardar');
     Route::get('mis-opiniones', [OpinionController::class, 'mias'])->name('opiniones.mias');

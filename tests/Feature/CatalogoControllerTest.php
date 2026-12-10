@@ -252,3 +252,24 @@ it('el listado no muestra la fila de tags cuando el producto no tiene etiquetas'
     $response = $this->get('/catalogo')->assertOk();
     $response->assertDontSee('catalogo-tag-row', false);
 });
+
+it('un guest sin sesión puede ver el listado del catálogo', function () {
+    $this->post('/logout');
+    crearProductoParaCatalogo(['nombre' => 'Café Público']);
+
+    $this->get('/catalogo')->assertOk()->assertSee('Café Público');
+});
+
+it('un guest sin sesión puede ver la ficha de un producto', function () {
+    $this->post('/logout');
+    $producto = crearProductoParaCatalogo();
+
+    $this->get("/catalogo/{$producto->id}")->assertOk();
+});
+
+it('un guest sin sesión es redirigido a login al intentar opinar', function () {
+    $this->post('/logout');
+    $producto = crearProductoParaCatalogo();
+
+    $this->get("/catalogo/{$producto->id}/opinar")->assertRedirect('/login');
+});

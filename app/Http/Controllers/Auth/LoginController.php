@@ -49,7 +49,7 @@ class LoginController extends Controller
         $request->session()->regenerate();
         $request->session()->put('permisos', $usuario->codigosPermiso());
 
-        return redirect('/');
+        return redirect()->intended('/');
     }
 
     public function destroy(Request $request): RedirectResponse

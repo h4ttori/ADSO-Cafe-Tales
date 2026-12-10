@@ -140,3 +140,23 @@ test('the navbar shows the Cafe Tales brand with the primary background', functi
     $response = $this->get('/')->assertSee('Cafe Tales');
     $response->assertSee('navbar-dark bg-primary', false);
 });
+
+test('a guest sees a simple Catálogo link and no dropdowns', function () {
+    $response = $this->get('/');
+
+    $response->assertSee('Catálogo');
+    $response->assertDontSee('Mis compras');
+    $response->assertDontSee('Mi perfil');
+});
+
+test('a guest sees Iniciar sesión and Registrarse buttons instead of the user block', function () {
+    $this->get('/')
+        ->assertSee('Iniciar sesión')
+        ->assertSee('Registrarse');
+});
+
+test('an authenticated user does not see the guest buttons', function () {
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $this->get('/')->assertDontSee('Registrarse');
+});

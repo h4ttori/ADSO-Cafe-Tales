@@ -72,3 +72,14 @@ test('logout invalidates the session', function () {
 
     $this->assertGuest();
 });
+
+test('a guest redirected to login from a protected route returns there after logging in', function () {
+    $this->get('/mi-perfil'); // guarda '/mi-perfil' en session('url.intended')
+
+    $response = $this->post('/login', [
+        'email' => 'admin@cafesigev.com',
+        'password' => 'CafeSigev2026!',
+    ]);
+
+    $response->assertRedirect('/mi-perfil');
+});

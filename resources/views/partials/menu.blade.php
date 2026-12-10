@@ -42,7 +42,8 @@
         </button>
 
         <div class="collapse navbar-collapse" id="navMain">
-            <ul class="navbar-nav me-auto">
+            @auth
+                <ul class="navbar-nav me-auto">
 
                 {{-- ── Comercial ──────────────────────────────────────── --}}
                 <li class="nav-item dropdown">
@@ -237,25 +238,44 @@
                 @endif
 
             </ul>
+            @else
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link{{ request()->routeIs('catalogo.*') ? ' active' : '' }}"
+                           href="{{ route('catalogo.index') }}">Catálogo</a>
+                    </li>
+                </ul>
+            @endauth
 
-            {{-- ── Usuario + Salir ─────────────────────────────────────── --}}
-            <ul class="navbar-nav align-items-center gap-2">
-                <li class="nav-item">
-                    <span class="navbar-text" style="font-size:.8rem;opacity:.7">
-                        {{ auth()->user()->nombre }} · {{ auth()->user()->rol->nombre }}
-                    </span>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link{{ request()->routeIs('perfil.*') ? ' active' : '' }}"
-                       href="{{ route('perfil.show') }}">Mi perfil</a>
-                </li>
-                <li class="nav-item">
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-outline-secondary btn-sm">Salir</button>
-                    </form>
-                </li>
-            </ul>
+            @auth
+                {{-- ── Usuario + Salir ─────────────────────────────────────── --}}
+                <ul class="navbar-nav align-items-center gap-2">
+                    <li class="nav-item">
+                        <span class="navbar-text" style="font-size:.8rem;opacity:.7">
+                            {{ auth()->user()->nombre }} · {{ auth()->user()->rol->nombre }}
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link{{ request()->routeIs('perfil.*') ? ' active' : '' }}"
+                           href="{{ route('perfil.show') }}">Mi perfil</a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Salir</button>
+                        </form>
+                    </li>
+                </ul>
+            @else
+                <ul class="navbar-nav align-items-center gap-2">
+                    <li class="nav-item">
+                        <a class="btn btn-outline-light btn-sm" href="{{ route('login') }}">Iniciar sesión</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-light btn-sm" href="{{ route('registro') }}">Registrarse</a>
+                    </li>
+                </ul>
+            @endauth
         </div>
     </div>
 </nav>

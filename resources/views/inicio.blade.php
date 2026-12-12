@@ -1,188 +1,144 @@
-@extends('layouts.app')
+@extends('layouts.publico')
 
 @section('titulo', 'Inicio — Cafe Tales')
+
+@php
+    use Illuminate\Support\Facades\Storage;
+
+    // Imágenes comunes de la Home, alojadas en R2 bajo comunes/home/
+    $img = fn (string $nombre) => Storage::disk('r2')->url("comunes/home/{$nombre}");
+    $catalogo = route('catalogo.index');
+@endphp
+
+@push('estilos')
+<style>
+        .publico .hero-bg {
+            background-image:
+                linear-gradient(90deg, rgba(18,13,9,.9) 0%, rgba(18,13,9,.72) 38%, rgba(18,13,9,.15) 72%, rgba(18,13,9,0) 100%),
+                linear-gradient(180deg, rgba(18,13,9,.55) 0%, rgba(18,13,9,0) 22%),
+                url('{{ $img('hero-caficultor.jpg') }}');
+            background-size: cover; background-position: center 38%;
+        }
+        .publico .trad-bg {
+            background-color: #1E160F;
+            background-image:
+                linear-gradient(90deg, rgba(30,22,15,0) 0%, rgba(30,22,15,0) 24%, rgba(30,22,15,.8) 36%, #1E160F 44%),
+                url('{{ $img('tradicion-caficultor.jpg') }}');
+            background-size: auto 100%, 46% auto; background-repeat: no-repeat; background-position: left center, left 30%;
+        }
+        .publico .cta-bg {
+            background-image:
+                linear-gradient(90deg, rgba(18,13,9,.1) 0%, rgba(18,13,9,.35) 55%, rgba(18,13,9,.8) 100%),
+                url('{{ $img('cta-cafetal.jpg') }}');
+            background-size: cover; background-position: center 55%;
+        }
+
+        .publico .paso { margin: 0; position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 3 / 4; }
+        .publico .paso img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .publico .paso figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 22px 22px; background: linear-gradient(0deg, rgba(18,13,9,.92), rgba(18,13,9,0)); color: #F1E6D8; }
+        .publico .paso strong { display: block; font-family: Lora, Georgia, serif; font-size: 22px; color: #E9B97C; }
+
+        /* En pantallas angostas la foto de tradición pasa a ser un fondo atenuado */
+        @media (max-width: 768px) {
+            .publico .trad-bg { background-image: linear-gradient(rgba(30,22,15,.85), rgba(30,22,15,.85)), url('{{ $img('tradicion-caficultor.jpg') }}'); background-size: cover; background-position: center; }
+        }
+</style>
+@endpush
 
 @section('contenido')
 
 {{-- ══ Hero ══════════════════════════════════════════════════════════════════ --}}
-<section class="rounded-3 p-5 mb-5"
-         style="background:#8B4F3A; color:#FFFBF6; min-height:52vh; display:flex; align-items:center;">
-    <div class="row align-items-center g-4 w-100">
+<header class="hero-bg" style="min-height: 720px; display: flex; flex-direction: column">
+    @include('partials.publico-nav')
 
-        <div class="col-lg-8">
-            <p class="mb-2 fw-semibold"
-               style="letter-spacing:.12em; text-transform:uppercase; font-size:.82rem; opacity:.75">
-                Relatos de Finca &middot; Cafe Tales
-            </p>
-
-            <h1 class="display-4 fw-bold mb-3" style="line-height:1.1">
-                Cada taza<br>tiene su historia.
-            </h1>
-
-            <p class="lead mb-4" style="max-width:52ch; opacity:.9; font-weight:400">
-                Somos la plataforma que pone en el centro al caficultor campesino.
-                Desde la finca hasta tu taza &mdash; con trazabilidad real, precios
-                justos y la historia detrás de cada grano.
-            </p>
-
-            <a href="{{ route('catalogo.index') }}"
-               class="btn btn-lg px-5 py-3 fw-semibold"
-               style="background:#C98A3E; color:#2B211C; border:none; font-size:1rem;">
-                Ver catálogo de productos
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none"
-                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
-                     class="ms-2 align-text-bottom" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                </svg>
-            </a>
+    <div class="wrap" style="flex-grow: 1; display: flex; align-items: center; padding-top: 40px; padding-bottom: 96px">
+        <div style="max-width: 640px; display: flex; flex-direction: column; gap: 24px">
+            <h1 class="serif" style="margin: 0; font-weight: 600; font-size: clamp(44px, 6vw, 76px); line-height: 1.04; color: #FFFBF6">Más que café…<br><span style="color: #E9B97C">es nuestra tradición</span></h1>
+            <p style="margin: 0; font-size: 20px; line-height: 1.55; color: #F1E6D8; max-width: 540px">Apoyamos a los caficultores colombianos que, con amor y dedicación, nos regalan un café de calidad, lleno de historia y sabor.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px">
+                <a href="{{ $catalogo }}" class="btn-miel" style="padding: 16px 28px">Comprar café<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a href="#historia" class="btn-borde" style="padding: 15px 26px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FFFBF6"/><path d="M10 8v8l6-4z" fill="#2B1D12"/></svg>Conoce su historia</a>
+            </div>
         </div>
+    </div>
+</header>
 
-        <div class="col-lg-4 d-none d-lg-flex justify-content-center" aria-hidden="true">
-            <svg width="210" height="210" viewBox="0 0 210 210" fill="none"
-                 xmlns="http://www.w3.org/2000/svg">
-                <circle cx="105" cy="105" r="100" fill="#6d3c2c" opacity=".45"/>
-                {{-- Steam --}}
-                <path d="M68 72 Q73 60 78 72" stroke="#C98A3E" stroke-width="3.5"
-                      fill="none" stroke-linecap="round"/>
-                <path d="M88 65 Q93 52 98 65" stroke="#C98A3E" stroke-width="3.5"
-                      fill="none" stroke-linecap="round"/>
-                <path d="M108 70 Q113 58 118 70" stroke="#C98A3E" stroke-width="3.5"
-                      fill="none" stroke-linecap="round"/>
-                {{-- Cup body --}}
-                <rect x="52" y="85" width="90" height="62" rx="10" fill="#FFFBF6" opacity=".92"/>
-                {{-- Cup handle --}}
-                <path d="M142 100 Q164 100 164 112 Q164 124 142 124"
-                      stroke="#FFFBF6" stroke-width="5" fill="none"
-                      stroke-linecap="round" opacity=".85"/>
-                {{-- Liquid surface --}}
-                <ellipse cx="97" cy="88" rx="45" ry="7" fill="#C98A3E" opacity=".75"/>
-                {{-- Saucer --}}
-                <ellipse cx="97" cy="150" rx="58" ry="9" fill="#FFFBF6" opacity=".55"/>
-            </svg>
+{{-- ══ Valores ═══════════════════════════════════════════════════════════════ --}}
+<section style="background: #F1E8DA; color: #2B1D12">
+    <div class="wrap" style="padding-top: 30px; padding-bottom: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px">
+        <div style="display: flex; align-items: center; gap: 16px">
+            <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#3A2618" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 18c4-2 28-2 32 0"/><path d="M14 18c0-6 4-10 10-10s10 4 10 10"/><circle cx="24" cy="25" r="6"/><path d="M12 42c1-7 6-10 12-10s11 3 12 10"/><path d="M24 32v10"/></svg>
+            <p style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600">Caficultores<br><span style="font-weight: 400">que inspiran</span></p>
         </div>
-
+        <div style="display: flex; align-items: center; gap: 16px">
+            <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="13" ry="18" transform="rotate(35 24 24)" fill="#3A2618"/><path d="M16 36c6-6 2-18 16-24" stroke="#F1E8DA" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+            <p style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600">Calidad<br><span style="font-weight: 400">que se siente</span></p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px">
+            <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#3A2618" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 40C10 20 22 8 40 8c0 20-12 32-30 32z"/><path d="M10 40 30 18"/><path d="M18 31h8M22 26v-7"/></svg>
+            <p style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600">Cultivo responsable<br><span style="font-weight: 400">con el planeta</span></p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px">
+            <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#3A2618" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M24 40S7 30 7 18a8.5 8.5 0 0 1 17-2 8.5 8.5 0 0 1 17 2c0 12-17 22-17 22z"/></svg>
+            <p style="margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600">Tradición<br><span style="font-weight: 400">que se comparte</span></p>
+        </div>
     </div>
 </section>
 
-{{-- ══ Tres pilares ════════════════════════════════════════════════════════════ --}}
-<section class="mb-5">
-    <h2 class="text-center fw-bold mb-2">Nuestra propuesta</h2>
-    <p class="text-center mb-4"
-       style="color:#6B5B4F; max-width:60ch; margin-inline:auto;">
-        Una cadena de valor construida desde el origen, transparente y justa para todos.
-    </p>
-
-    <div class="row g-4">
-
-        {{-- Pilar 1: El caficultor --}}
-        <div class="col-md-4">
-            <div class="card h-100 border-0 p-4 text-center shadow-sm">
-                <div class="mb-3 d-flex justify-content-center">
-                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none"
-                         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <circle cx="32" cy="32" r="32" fill="#F2E8DC"/>
-                        {{-- Person --}}
-                        <circle cx="30" cy="20" r="7" fill="#8B4F3A"/>
-                        <path d="M18 46 Q18 32 30 32 Q42 32 42 46" fill="#8B4F3A"/>
-                        {{-- Leaf / plant --}}
-                        <path d="M38 28 Q46 22 48 30" stroke="#C98A3E" stroke-width="2.5"
-                              fill="none" stroke-linecap="round"/>
-                        <path d="M42 24 Q50 28 48 36" stroke="#C98A3E" stroke-width="2.5"
-                              fill="none" stroke-linecap="round"/>
-                        <line x1="45" y1="24" x2="47" y2="34" stroke="#C98A3E"
-                              stroke-width="1.5" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <h5 class="fw-bold mb-2">El caficultor campesino</h5>
-                <p style="color:#6B5B4F; font-size:.92rem; line-height:1.6">
-                    Cada producto tiene un productor detrás: una familia, una finca,
-                    un proceso cuidado a mano. Damos nombre y rostro a quienes cultivan
-                    el café.
-                </p>
+{{-- ══ Tradición ═════════════════════════════════════════════════════════════ --}}
+<section id="historia" class="trad-bg">
+    <div class="wrap" style="padding-top: 96px; padding-bottom: 96px; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 48px; min-height: 420px">
+        <div style="flex: 0 1 430px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+            <h2 class="serif" style="margin: 0; font-weight: 600; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.1; color: #FFFBF6">Una tradición<br><span style="font-size: .78em">que pasa de generación en generación</span></h2>
+            <p class="serif" style="margin: 0; font-size: 18px; line-height: 1.6; color: #EADDCC">Detrás de cada taza de Café Tales hay familias caficultoras que han cuidado la tierra por generaciones. De padres a hijos se pasan el cuándo recoger, cómo fermentar y cuánto sol necesita el grano.</p>
+            <a href="{{ route('productores.index') }}" class="btn-borde" style="align-self: flex-start; padding: 13px 24px">Conoce a los productores<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div style="flex: 0 1 330px; min-width: 0; position: relative; height: 320px">
+            <div style="position: absolute; left: 30px; top: 0; width: 280px; max-width: 85%; background: #E8DCC6; padding: 12px 12px 34px; transform: rotate(5deg); box-shadow: 0 12px 30px rgba(0,0,0,.45)">
+                <img src="{{ $img('polaroid-paisaje.jpg') }}" alt="" aria-hidden="true" loading="lazy" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; filter: sepia(.85) grayscale(.35) contrast(1.05)">
+            </div>
+            <div style="position: absolute; left: 0; top: 54px; width: 300px; max-width: 90%; background: #EFE4D0; padding: 12px 12px 38px; transform: rotate(-4deg); box-shadow: 0 16px 34px rgba(0,0,0,.5)">
+                <img src="{{ $img('polaroid-familia.jpg') }}" alt="Tres caficultores de distintas generaciones frente a la marquesina de secado" loading="lazy" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; filter: sepia(.75) grayscale(.45) contrast(1.08)">
             </div>
         </div>
-
-        {{-- Pilar 2: Origen trazable --}}
-        <div class="col-md-4">
-            <div class="card h-100 border-0 p-4 text-center shadow-sm">
-                <div class="mb-3 d-flex justify-content-center">
-                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none"
-                         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <circle cx="32" cy="32" r="32" fill="#F2E8DC"/>
-                        {{-- Mountain back --}}
-                        <polygon points="32,12 52,46 12,46" fill="#C98A3E" opacity=".6"/>
-                        {{-- Mountain front --}}
-                        <polygon points="20,30 38,48 2,48" fill="#8B4F3A"/>
-                        {{-- Snow cap --}}
-                        <polygon points="32,12 38,24 26,24" fill="#FFFBF6" opacity=".85"/>
-                        {{-- Sun dot --}}
-                        <circle cx="50" cy="18" r="5" fill="#C98A3E" opacity=".8"/>
-                    </svg>
-                </div>
-                <h5 class="fw-bold mb-2">Origen trazable</h5>
-                <p style="color:#6B5B4F; font-size:.92rem; line-height:1.6">
-                    Finca de origen, altitud, variedad y proceso de beneficio — toda la
-                    información disponible para que sepas exactamente de dónde viene tu
-                    café antes de comprarlo.
-                </p>
-            </div>
-        </div>
-
-        {{-- Pilar 3: Tu taza, su historia --}}
-        <div class="col-md-4">
-            <div class="card h-100 border-0 p-4 text-center shadow-sm">
-                <div class="mb-3 d-flex justify-content-center">
-                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none"
-                         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <circle cx="32" cy="32" r="32" fill="#F2E8DC"/>
-                        {{-- Steam --}}
-                        <path d="M22 20 Q24 16 26 20" stroke="#C98A3E" stroke-width="2"
-                              fill="none" stroke-linecap="round"/>
-                        <path d="M30 18 Q32 14 34 18" stroke="#C98A3E" stroke-width="2"
-                              fill="none" stroke-linecap="round"/>
-                        <path d="M38 20 Q40 16 42 20" stroke="#C98A3E" stroke-width="2"
-                              fill="none" stroke-linecap="round"/>
-                        {{-- Cup body --}}
-                        <rect x="16" y="28" width="30" height="20" rx="5" fill="#8B4F3A"/>
-                        {{-- Handle --}}
-                        <path d="M46 32 Q54 32 54 38 Q54 44 46 44"
-                              stroke="#8B4F3A" stroke-width="3.5" fill="none"
-                              stroke-linecap="round"/>
-                        {{-- Saucer --}}
-                        <ellipse cx="31" cy="50" rx="18" ry="4"
-                                 fill="#C98A3E" opacity=".55"/>
-                    </svg>
-                </div>
-                <h5 class="fw-bold mb-2">Tu taza, su historia</h5>
-                <p style="color:#6B5B4F; font-size:.92rem; line-height:1.6">
-                    Comercializamos directamente con el productor para que el precio justo
-                    llegue a quien trabaja el campo y el sabor auténtico llegue a quien
-                    disfruta la taza.
-                </p>
-            </div>
-        </div>
-
     </div>
 </section>
 
-{{-- ══ Misión + segundo CTA ════════════════════════════════════════════════════ --}}
-<section class="rounded-3 p-5 text-center mb-2" style="background:#F2E8DC;">
-    <p class="fw-semibold mb-3"
-       style="color:#8B4F3A; font-size:.82rem; letter-spacing:.12em; text-transform:uppercase;">
-        Nuestra misión
-    </p>
-    <blockquote class="blockquote mb-4">
-        <p class="fs-5 fw-normal"
-           style="max-width:70ch; margin-inline:auto; font-style:italic; color:#2B211C; line-height:1.7">
-            &ldquo;Cafe Tales es el sistema detrás de cada historia de café: desde que el
-            caficultor registra su finca hasta que el cliente deja su opinión sobre
-            la taza que se tomó.&rdquo;
-        </p>
-    </blockquote>
-    <a href="{{ route('catalogo.index') }}" class="btn btn-primary btn-lg px-5">
-        Explorar el catálogo
-    </a>
+{{-- ══ Del cafeto a tu taza ══════════════════════════════════════════════════ --}}
+<section id="proceso" style="background: #120E0A">
+    <div class="wrap" style="padding-top: 88px; padding-bottom: 88px">
+        <div style="max-width: 620px; margin-bottom: 40px">
+            <h2 class="serif" style="margin: 0 0 10px; font-weight: 600; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.1; color: #FFFBF6">Del cafeto <span style="color: #E9B97C">a tu taza</span></h2>
+            <p style="margin: 0; font-size: 19px; color: #D9CBB9">Meses de trabajo paciente caben en cada bolsa. Así cuidan los caficultores lo que llega a tu mesa.</p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px">
+            @foreach ([
+                ['proceso-cosecha.jpg',   'Manos recolectando cerezas de café en una canasta', 'Cosecha a mano',   'Grano a grano, solo cuando la cereza está en su punto.'],
+                ['proceso-seleccion.jpg', 'Mano sosteniendo cerezas de café maduras',          'Selección',        'Se aparta lo verde y lo dañado: el sabor empieza en el ojo del caficultor.'],
+                ['proceso-secado.jpg',    'Caficultor rastrillando café en el patio de secado', 'Secado al sol',    'Con paciencia, volteando el grano varias veces al día.'],
+                ['proceso-origen.jpg',    'Manos de un caficultor con café pergamino',         'Origen trazable',  'Finca, altura, variedad y proceso de cada lote, a la vista.'],
+            ] as [$foto, $alt, $titulo, $texto])
+                <figure class="paso">
+                    <img src="{{ $img($foto) }}" alt="{{ $alt }}" loading="lazy">
+                    <figcaption><strong>{{ $titulo }}</strong>{{ $texto }}</figcaption>
+                </figure>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- ══ Llamado a la acción ═══════════════════════════════════════════════════ --}}
+<section class="cta-bg">
+    <div class="wrap" style="padding-top: 120px; padding-bottom: 56px; min-height: 260px; display: flex; align-items: flex-end; justify-content: flex-end">
+        <div style="background: rgba(30,36,24,.9); border: 1px solid rgba(233,185,124,.25); border-radius: 18px; padding: 26px 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 22px; max-width: 520px">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="#FFFBF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 34C8 18 18 8 34 6c0 16-10 26-26 28z"/><path d="M8 34 26 15"/></svg>
+            <div style="flex: 1 1 220px; min-width: 0">
+                <p class="serif" style="margin: 0; font-weight: 600; font-size: 21px; color: #FFFBF6">Apoya el campo colombiano</p>
+                <p style="margin: 0; color: #E2D6C6">y disfruta un café con propósito.</p>
+            </div>
+            <a href="{{ $catalogo }}" class="btn-miel" style="padding: 14px 24px">Comprar café<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+    </div>
 </section>
 
 @endsection

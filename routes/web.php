@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RegistroController;
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\ContactoController;
 use App\Http\Controllers\EtiquetaController;
 use App\Http\Controllers\FincaController;
 use App\Http\Controllers\FacturacionController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\MensajeController;
 use App\Http\Controllers\OpinionController;
 use App\Http\Controllers\PerfilClienteController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\ProductorController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RolPermisoController;
 use App\Http\Controllers\TipoEtiquetaController;
@@ -112,6 +114,17 @@ Route::middleware(['auth', 'zona:personal'])->prefix('reportes')->name('reportes
 // Catálogo público — sin login
 Route::get('catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
 Route::get('catalogo/{producto}', [CatalogoController::class, 'show'])->name('catalogo.show');
+
+// Páginas públicas de la home — sin login
+Route::get('productores', [ProductorController::class, 'index'])->name('productores.index');
+Route::get('contacto', [ContactoController::class, 'formulario'])->name('contacto.formulario');
+Route::post('contacto', [ContactoController::class, 'enviar'])->name('contacto.enviar')->middleware('throttle:5,1');
+
+// CON — Bandeja del formulario de contacto (zona:personal + CON_ATENDER)
+Route::middleware(['auth', 'zona:personal'])->group(function () {
+    Route::get('contactos', [ContactoController::class, 'bandeja'])->name('contactos.bandeja');
+    Route::post('contactos/{contacto}/atender', [ContactoController::class, 'atender'])->name('contactos.atender');
+});
 
 // OPI — Opiniones (zona:cliente)
 Route::middleware(['auth', 'zona:cliente'])->group(function () {

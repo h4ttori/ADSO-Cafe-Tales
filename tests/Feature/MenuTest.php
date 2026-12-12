@@ -141,16 +141,19 @@ test('the navbar shows the Cafe Tales brand with the primary background', functi
     $response->assertSee('navbar-dark bg-primary', false);
 });
 
-test('a guest sees a simple Catálogo link and no dropdowns', function () {
-    $response = $this->get('/');
+test('a guest sees a simple Cafés link and no dropdowns', function () {
+    // Las páginas públicas (home, catálogo, productores, contacto) usan la
+    // cabecera pública; un invitado no ve el menú de módulos.
+    $response = $this->get(route('catalogo.index'));
 
-    $response->assertSee('Catálogo');
+    $response->assertSee('Cafés');
+    $response->assertDontSee('navbar-dark bg-primary', false);
     $response->assertDontSee('Mis compras');
     $response->assertDontSee('Mi perfil');
 });
 
 test('a guest sees Iniciar sesión and Registrarse buttons instead of the user block', function () {
-    $this->get('/')
+    $this->get(route('catalogo.index'))
         ->assertSee('Iniciar sesión')
         ->assertSee('Registrarse');
 });
@@ -159,4 +162,23 @@ test('an authenticated user does not see the guest buttons', function () {
     $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
 
     $this->get('/')->assertDontSee('Registrarse');
+});
+
+test('the public home shows its own header with a login link for guests', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('es nuestra tradición')
+        ->assertSee('Iniciar sesión')
+        ->assertSee(route('catalogo.index'), false)
+        ->assertSee('comunes/home/hero-caficultor.jpg', false)
+        ->assertDontSee('navbar-dark bg-primary', false);
+});
+
+test('an authenticated user keeps the module menu on the home', function () {
+    $this->post('/login', ['email' => 'admin@cafesigev.com', 'password' => 'CafeSigev2026!']);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('navbar-dark bg-primary', false)
+        ->assertSee('es nuestra tradición');
 });

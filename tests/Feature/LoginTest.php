@@ -23,7 +23,7 @@ test('correct credentials log in and load the role permission codes into session
 
     $response->assertRedirect('/');
     $this->assertAuthenticated();
-    expect(session('permisos'))->toHaveCount(29);
+    expect(session('permisos'))->toHaveCount(30);
 });
 
 test('wrong password shows a generic error and leaves no session', function () {

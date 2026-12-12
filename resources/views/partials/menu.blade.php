@@ -3,7 +3,7 @@
 
     $enComercial     = request()->routeIs('ventas.*', 'catalogo.*', 'clientes.*', 'mis-compras.*');
     $enInventario    = request()->routeIs('productos.*', 'fincas.*', 'inventario.*', 'lotes.*');
-    $enComunidad     = request()->routeIs('opiniones.*', 'insignia.*', 'mensajes.*');
+    $enComunidad     = request()->routeIs('opiniones.*', 'insignia.*', 'mensajes.*', 'contactos.*');
     $enConfiguracion = request()->routeIs('facturacion.*', 'categorias.*', 'etiquetas.*');
     $enAdmin         = request()->routeIs('usuarios.*', 'roles.*');
 
@@ -20,7 +20,8 @@
         || Autorizacion::tienePermiso('MSG_ESCRIBIR')
         || Autorizacion::tienePermiso('MSG_ATENDER')
         || Autorizacion::tienePermiso('INS_SOLICITAR')
-        || Autorizacion::tienePermiso('INS_APROBAR');
+        || Autorizacion::tienePermiso('INS_APROBAR')
+        || Autorizacion::tienePermiso('CON_ATENDER');
 
     $tieneConfiguracion = Autorizacion::tienePermiso('EMP_ADMINISTRAR')
         || Autorizacion::tienePermiso('RES_ADMINISTRAR')
@@ -114,7 +115,10 @@
                             $noLeidosTienda = Autorizacion::tienePermiso('MSG_ATENDER')
                                 ? \App\Models\Mensaje::noLeidosPara(auth()->id(), esComerciante: true)
                                 : 0;
-                            $totalNoLeidos = $noLeidosCliente + $noLeidosTienda;
+                            $contactosPendientes = Autorizacion::tienePermiso('CON_ATENDER')
+                                ? \App\Models\Contacto::pendientes()
+                                : 0;
+                            $totalNoLeidos = $noLeidosCliente + $noLeidosTienda + $contactosPendientes;
                         @endphp
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle{{ $enComunidad ? ' active' : '' }}"
@@ -161,6 +165,15 @@
                                         <a class="dropdown-item" href="{{ route('mensajes.bandeja') }}">
                                             Mensajes @if ($noLeidosTienda > 0)
                                                 <span class="badge bg-danger rounded-pill ms-1">{{ $noLeidosTienda }}</span>
+                                            @endif
+                                        </a>
+                                    </li>
+                                @endif
+                                @if (Autorizacion::tienePermiso('CON_ATENDER'))
+                                    <li>
+                                        <a class="dropdown-item{{ request()->routeIs('contactos.*') ? ' active' : '' }}" href="{{ route('contactos.bandeja') }}">
+                                            Contacto @if ($contactosPendientes > 0)
+                                                <span class="badge bg-danger rounded-pill ms-1" aria-label="{{ $contactosPendientes }} contactos pendientes">{{ $contactosPendientes }}</span>
                                             @endif
                                         </a>
                                     </li>

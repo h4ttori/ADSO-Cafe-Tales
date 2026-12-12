@@ -136,11 +136,11 @@ it('la ficha muestra la imagen del producto desde el disco r2 cuando existe', fu
     $response->assertSee($urlEsperada, false);
 });
 
-it('la ficha muestra el fallback ☕ cuando el producto no tiene imagen', function () {
+it('la ficha muestra la foto común de R2 cuando el producto no tiene imagen', function () {
     $producto = crearProductoParaCatalogo(['imagen' => null]);
 
     $response = $this->get("/catalogo/{$producto->id}")->assertOk();
-    $response->assertSee('☕', false);
+    $response->assertSee('comunes/catalogo/sin-foto.jpg', false);
 });
 
 it('la ficha muestra la unidad de medida junto al precio', function () {
@@ -222,11 +222,11 @@ it('el listado muestra la imagen del producto desde el disco r2 cuando existe', 
     $response->assertSee($urlEsperada, false);
 });
 
-it('el listado muestra el fallback ☕ cuando el producto no tiene imagen', function () {
+it('el listado muestra la foto común de R2 cuando el producto no tiene imagen', function () {
     crearProductoParaCatalogo(['imagen' => null]);
 
     $response = $this->get('/catalogo')->assertOk();
-    $response->assertSee('☕', false);
+    $response->assertSee('comunes/catalogo/sin-foto.jpg', false);
 });
 
 it('el listado muestra la unidad de medida junto al precio', function () {
@@ -272,4 +272,26 @@ it('un guest sin sesión es redirigido a login al intentar opinar', function () 
     $producto = crearProductoParaCatalogo();
 
     $this->get("/catalogo/{$producto->id}/opinar")->assertRedirect('/login');
+});
+
+it('el catálogo muestra la cabecera con la foto común de R2', function () {
+    $this->get('/catalogo')
+        ->assertOk()
+        ->assertSee('Nuestros cafés')
+        ->assertSee('comunes/catalogo/cabecera-saco.jpg', false);
+});
+
+it('la ficha enlaza a la finca de origen en Productores', function () {
+    $fincaId = DB::table('fincas')->insertGetId([
+        'nombre' => 'Finca Origen', 'latitud' => 2.5, 'longitud' => -75.5,
+        'usuario_id' => DB::table('usuarios')->where('email', 'admin@cafesigev.com')->value('id'),
+        'estado' => 'activo',
+    ]);
+    $producto = crearProductoParaCatalogo(['finca_id' => $fincaId]);
+
+    $this->get("/catalogo/{$producto->id}")
+        ->assertOk()
+        ->assertSee('Finca Origen')
+        ->assertSee(route('catalogo.index', ['finca' => $fincaId]), false)
+        ->assertSee(route('productores.index'), false);
 });
